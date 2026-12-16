@@ -433,9 +433,6 @@ async function start() {
 			sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
 			phase = "Mounting the patched Celeste runtime";
 			status("Celeste is patched. Reloading once to mount its game files…");
-			const rankedUrl = new URL(location.href);
-			rankedUrl.searchParams.set("ranked", "1");
-			history.replaceState(history.state, "", rankedUrl);
 			location.reload();
 			return;
 		}
