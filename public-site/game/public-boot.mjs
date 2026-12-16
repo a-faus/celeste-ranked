@@ -389,6 +389,7 @@ async function installEverestAndPatch(root) {
 	await installEverestFiles(root, patcher);
 	const success = await patcher.PatchCeleste(true);
 	if (!success) throw new Error("Webleste could not install Everest and patch the Celeste executable.");
+	if (globalThis.gameState) globalThis.gameState.hasEverest = true;
 	await writeText(root, marker, "ranked-everest-ready-v1");
 }
 
