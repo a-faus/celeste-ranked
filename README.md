@@ -35,3 +35,7 @@ Game files and Ranked's mod folder use an isolated OPFS namespace so this launch
 GitHub Pages deploys the contents of `public-site` using the workflow in `.github/workflows/pages.yml`. The game data is fetched from the Celeste browser package at runtime. The browser bootstrap verifies every downloaded game chunk and mod archive with SHA-256 before saving it.
 
 The browser runtime is based on [Webleste](https://github.com/MercuryWorkshop/celeste-wasm). Cross-origin isolation is provided by `coi-serviceworker`, under the included MIT license. Everest's license notice is also included in `public-site`.
+
+## Browser compatibility
+
+The browser package skips Celeste Ranked's custom pause/options menu hooks because they use unsupported runtime detours in this WebAssembly build. The Ranked core and the level timer behavior remain enabled.
