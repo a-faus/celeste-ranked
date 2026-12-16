@@ -38,4 +38,4 @@ The browser runtime is based on [Webleste](https://github.com/MercuryWorkshop/ce
 
 ## Browser compatibility
 
-The browser package skips Celeste Ranked's custom pause/options menu hooks because they use unsupported runtime detours in this WebAssembly build. The Ranked core and the level timer behavior remain enabled.
+The browser package skips Celeste Ranked's custom pause/options menu hooks because they use unsupported runtime detours in this WebAssembly build. It also skips the Steamworks-backed server connection, which this browser runtime cannot provide. Ranked-instance startup, local ranked run mechanics, and the level timer remain enabled. Online ranked services and lobbies require a desktop build.
