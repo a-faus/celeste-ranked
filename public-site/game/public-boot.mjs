@@ -256,7 +256,17 @@ async function installBaseGame(root, base) {
 	await writeText(root, marker, base.id);
 }
 
-async function installRankedMods(mods, packages) {
+async function ensurePackageFile(folder, pkg, bytes) {
+	try {
+		const current = await folder.getFileHandle(pkg.file).then((entry) => entry.getFile());
+		if (current.size === pkg.size && (await hashHex(await current.arrayBuffer())) === pkg.sha256) return;
+	} catch (error) {
+		if (error.name !== "NotFoundError") throw error;
+	}
+	await writeBytes(folder, pkg.file, bytes);
+}
+
+async function installRankedMods(mods, packages, runtimeMods) {
 	if (!Array.isArray(packages) || packages.length !== 13) {
 		throw new Error("The Celeste Ranked package list is incomplete.");
 	}
@@ -269,24 +279,27 @@ async function installRankedMods(mods, packages) {
 	for (let index = 0; index < packages.length; index++) {
 		const pkg = packages[index];
 		const target = await mods.getFileHandle(pkg.file, { create: true });
+		let bytes;
 		try {
 			const current = await target.getFile();
 			if (current.size === pkg.size && (await hashHex(await current.arrayBuffer())) === pkg.sha256) {
-				progressElement.value = 86 + ((index + 1) / packages.length) * 12;
-				continue;
+				bytes = new Uint8Array(await current.arrayBuffer());
 			}
 		} catch (error) {
 			if (error.name !== "NotFoundError") throw error;
 		}
-		phase = "Installing " + pkg.label;
-		status("Installing the Celeste Ranked mod set (" + (index + 1) + " of " + packages.length + "): " + pkg.label);
-		const response = await fetch("./mods/" + encodeURIComponent(pkg.file), { cache: "no-cache" });
-		if (!response.ok) throw new Error(pkg.label + " download failed (HTTP " + response.status + ").");
-		const bytes = new Uint8Array(await response.arrayBuffer());
-		if (bytes.byteLength !== pkg.size || (await hashHex(bytes)) !== pkg.sha256) {
-			throw new Error(pkg.label + " failed its size or SHA-256 integrity check.");
+		if (!bytes) {
+			phase = "Installing " + pkg.label;
+			status("Installing the Celeste Ranked mod set (" + (index + 1) + " of " + packages.length + "): " + pkg.label);
+			const response = await fetch("./mods/" + encodeURIComponent(pkg.file), { cache: "no-cache" });
+			if (!response.ok) throw new Error(pkg.label + " download failed (HTTP " + response.status + ").");
+			bytes = new Uint8Array(await response.arrayBuffer());
+			if (bytes.byteLength !== pkg.size || (await hashHex(bytes)) !== pkg.sha256) {
+				throw new Error(pkg.label + " failed its size or SHA-256 integrity check.");
+			}
+			await writeBytes(mods, pkg.file, bytes);
 		}
-		await writeBytes(mods, pkg.file, bytes);
+		await ensurePackageFile(runtimeMods, pkg, bytes);
 		progressElement.value = 86 + ((index + 1) / packages.length) * 12;
 	}
 }
@@ -406,8 +419,12 @@ async function start() {
 		phase = "Connecting shared browser-local saves";
 		status("Connecting the saves shared with your other Celeste browser launchers…");
 		await migrateSharedSaves(origin);
+		const celeste = await root.getDirectoryHandle("Celeste", { create: true });
+		const runtimeMods = await celeste.getDirectoryHandle("Mods", { create: true });
+		const rankedSaves = await root.getDirectoryHandle("CelesteRanked", { create: true });
+		await rankedSaves.getDirectoryHandle("Saves", { create: true });
 		const mods = await installSaveRouting("ranked");
-		await installRankedMods(mods, manifest.rankedMods);
+		await installRankedMods(mods, manifest.rankedMods, runtimeMods);
 		progressElement.value = 100;
 		await loadGameApp();
 		await waitForGameReady(5 * 60 * 1000);
