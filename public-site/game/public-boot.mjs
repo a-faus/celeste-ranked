@@ -5,20 +5,24 @@ import {
 } from "./shared-saves.mjs?ranked-only-v1";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
-const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v3";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v4";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
 const retryElement = document.querySelector("#retry");
 let phase = "Checking browser support";
 
-retryElement.addEventListener("click", () => location.reload());
+retryElement.addEventListener("click", () => {
+	sessionStorage.removeItem(PATCHED_RUNTIME_RELOAD_KEY);
+	location.reload();
+});
 
 function status(message) {
 	statusElement.textContent = message;
 }
 
 function fail(error) {
+	sessionStorage.removeItem(PATCHED_RUNTIME_RELOAD_KEY);
 	titleElement.textContent = "Could not start Celeste Ranked";
 	status(phase + ": " + (error && error.message ? error.message : String(error)));
 	statusElement.classList.add("error");
@@ -446,7 +450,10 @@ async function start() {
 		play.click();
 		const deadline = Date.now() + 30000;
 		while (Date.now() < deadline) {
-			if (globalThis.gameState?.playing === true) return;
+			if (globalThis.gameState?.playing === true) {
+				sessionStorage.removeItem(PATCHED_RUNTIME_RELOAD_KEY);
+				return;
+			}
 			await new Promise((resolve) => setTimeout(resolve, 100));
 		}
 		throw new Error("Celeste was prepared, but the game window did not start.");
