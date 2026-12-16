@@ -23,6 +23,7 @@ jobs:
         with:
           path: public-site
           name: celeste-ranked-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
