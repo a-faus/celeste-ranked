@@ -59,6 +59,33 @@ async function writeBytes(folder, name, bytes) {
 	}
 }
 
+async function backupAndRemoveLegacyCelesteDll(root) {
+	let legacy;
+	try {
+		legacy = await root.getFileHandle("Celeste.dll");
+	} catch (error) {
+		if (error.name === "NotFoundError") return;
+		throw error;
+	}
+	const original = await legacy.getFile();
+	const bytes = await original.arrayBuffer();
+	const hash = await hashHex(bytes);
+	const backupName = ".PublicLegacyCeleste-" + hash.slice(0, 16) + ".dll.bak";
+	let backup;
+	try {
+		backup = await root.getFileHandle(backupName);
+	} catch (error) {
+		if (error.name !== "NotFoundError") throw error;
+		await writeBytes(root, backupName, bytes);
+		backup = await root.getFileHandle(backupName);
+	}
+	const preserved = await backup.getFile();
+	if (preserved.size !== original.size || (await hashHex(await preserved.arrayBuffer())) !== hash) {
+		throw new Error("The existing Celeste assembly could not be backed up safely. It was left untouched.");
+	}
+	await root.removeEntry("Celeste.dll");
+}
+
 class ByteReader {
 	constructor(stream) {
 		this.reader = stream.getReader();
@@ -291,6 +318,32 @@ async function waitForEverest(root, timeoutMs) {
 	throw new Error("Everest did not finish installing. Retry the launch and check the browser console if it repeats.");
 }
 
+async function installEverestAndPatch(root) {
+	const marker = ".PublicPatch-celeste-ranked-v1";
+	try {
+		await root.getFileHandle(marker);
+		const patched = await root.getFileHandle("CustomCeleste.dll");
+		const patchedFile = await patched.getFile();
+		const celeste = await root.getDirectoryHandle("Celeste");
+		const everest = await celeste.getDirectoryHandle("Everest");
+		await everest.getFileHandle("Celeste.Mod.mm.dll");
+		if (patchedFile.size > 0) return;
+	} catch (error) {
+		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
+	}
+
+	phase = "Installing Everest for Celeste Ranked";
+	status("Downloading the current stable Everest build and applying the browser patch…");
+	await backupAndRemoveLegacyCelesteDll(root);
+	const patcher = globalThis.wasm?.exports?.Patcher;
+	if (typeof patcher?.PatchCeleste !== "function") {
+		throw new Error("The Webleste patcher was not available after runtime initialization.");
+	}
+	const success = await patcher.PatchCeleste(true);
+	if (!success) throw new Error("Webleste could not install Everest and patch the Celeste executable.");
+	await writeText(root, marker, "ranked-everest-ready-v1");
+}
+
 async function waitForPlayButton(timeoutMs) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
@@ -355,6 +408,7 @@ async function start() {
 		progressElement.value = 100;
 		await loadGameApp();
 		await waitForGameReady(5 * 60 * 1000);
+		await installEverestAndPatch(root);
 		await waitForEverest(root, 10 * 60 * 1000);
 		const play = await waitForPlayButton(30000);
 		phase = "Starting Celeste Ranked";
