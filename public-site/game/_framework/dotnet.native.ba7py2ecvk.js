@@ -1,3 +1,5 @@
+import {installSaveRouting} from "../shared-saves.mjs";
+await installSaveRouting("ranked");
 
 var createDotnetRuntime = (() => {
   var _scriptDir = import.meta.url;
@@ -3366,7 +3368,7 @@ async function __wasmfs_opfs_get_size_file(ctx, fileID, sizePtr) {
 async function __wasmfs_opfs_init_root_directory(ctx) {
  ctx >>>= 0;
  if (wasmfsOPFSDirectoryHandles.allocated.length == 1) {
-  /** @suppress {checkTypes} */ let root = await navigator.storage.getDirectory();
+  /** @suppress {checkTypes} */ let root = await (await navigator.storage.getDirectory()).getDirectoryHandle("public-celeste-ranked-v1", {create: true});
   wasmfsOPFSDirectoryHandles.allocated.push(root);
  }
  wasmfsOPFSProxyFinish(ctx);
