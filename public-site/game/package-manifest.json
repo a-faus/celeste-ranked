@@ -1,0 +1,207 @@
+{
+  "base": {
+    "id": "base-v1",
+    "chunks": [
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-000.bin",
+        "size": 41943040,
+        "sha256": "bca8df757c5576474dfbde55a29cbea54a389200c9e185be72787a6fc094945f"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-001.bin",
+        "size": 41943040,
+        "sha256": "060132f3d1dfa24b3dc084dcfa2bb8e2909cfc7471f0e300dd16c8741e0167af"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-002.bin",
+        "size": 41943040,
+        "sha256": "1c525e597ca6ef9dd2f53a4e251a2f04b81be047d8d5694cfbd6282d46965fd4"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-003.bin",
+        "size": 41943040,
+        "sha256": "678ce261f6f418eec2be63a12e9318da2da32955a63ba12a73988022b800f6aa"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-004.bin",
+        "size": 41943040,
+        "sha256": "a70bd164568abca62f03be2c14bcb2fe841941201fb53b34cce7f05f954049e8"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-005.bin",
+        "size": 41943040,
+        "sha256": "d5f03c9fa107937643682125b3e684f57abca0a889e35de567f38cd828072bca"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-006.bin",
+        "size": 41943040,
+        "sha256": "0964777761ca9da1a4f8af5f36bcec657d9c9975da4efe33ec591837e08b24dd"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-007.bin",
+        "size": 41943040,
+        "sha256": "44c118bcc55f09859d1ac7b9d894330767efc2fdb6c497f7ba65f46a0b52f670"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-008.bin",
+        "size": 41943040,
+        "sha256": "6fb1936dcebced140e2a88de154cec40a44793c6226e576eea3fd32f22d64af5"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-009.bin",
+        "size": 41943040,
+        "sha256": "b27d986d17bf3b1fd287fd94b137ab60435619fbbab221d3466eaf649f8259f5"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-010.bin",
+        "size": 41943040,
+        "sha256": "e63ca1190d0cf182c435e1f8332ee392c465a660d0637f28cac936c45083a2b2"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-011.bin",
+        "size": 41943040,
+        "sha256": "95c5099c20a6620336b9264766c3f624ff3a1620c83375f558036a8ddb2b94ef"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-012.bin",
+        "size": 41943040,
+        "sha256": "a6c9c536f397dc447c05ba448b91538cef16a7a85b02ec8cb6d186ed1e749107"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-013.bin",
+        "size": 41943040,
+        "sha256": "123699de2abac73f0f1d7113c34b7c0f1a6401b63dc619542c216e74d6d62c3c"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-014.bin",
+        "size": 41943040,
+        "sha256": "2a42444504afc08c5f6191435cd18e6372c86537e094b87ea3f44b2fe7e6aad3"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-015.bin",
+        "size": 41943040,
+        "sha256": "7801fd3ded60eb0c4edc7b852ed0dd509db2c4231c384113ff1ea623ceb41e4b"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-016.bin",
+        "size": 41943040,
+        "sha256": "12b965b13edb5b422815d88f6663e15adc49ec680a08858d7e66c36c2fc89cdf"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-017.bin",
+        "size": 41943040,
+        "sha256": "08363b68280fddfe25c2c6dd5f5b050b342de0c5a39956615618007c2db970bd"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-018.bin",
+        "size": 41943040,
+        "sha256": "03bbdf759ea503c068a8fbd9da0d9af25e87b4e7015fa068b4a896697f99bfb7"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-019.bin",
+        "size": 41943040,
+        "sha256": "d11f5582eb4486362c8597f90eed8b7b5d4f67f485038d57f4626f54f932fe3e"
+      },
+      {
+        "url": "https://a-faus.github.io/celeste-browser/data/base-020.bin",
+        "size": 29422475,
+        "sha256": "7dc2e8a1fab297fe0454fcee6281380def355fc3517fdeec053ae7043fd05b88"
+      }
+    ],
+    "bytes": 868283275,
+    "files": 1215
+  },
+  "rankedMods": [
+    {
+      "file": "CelesteRanked.zip",
+      "label": "CelesteRanked",
+      "version": "0.2.2",
+      "size": 5584843,
+      "sha256": "34eac318c19793b291b68ce6ebf8d6195c9d8f93ab5debcbd4f8aed543315158"
+    },
+    {
+      "file": "RankedLobby.zip",
+      "label": "RankedLobby",
+      "version": "1.1.0",
+      "size": 74100,
+      "sha256": "e1c44b2e9a5039a0157d47f1744a5695723025404fa9bb84ac690460e14c41cf"
+    },
+    {
+      "file": "CommunalHelper.zip",
+      "label": "CommunalHelper",
+      "version": "1.25.10",
+      "size": 20252005,
+      "sha256": "275887fd8a2e59999656b35003e6d7b636bb80ae0ee6c090a706e9e9a30935dc"
+    },
+    {
+      "file": "CrystallineHelper.zip",
+      "label": "CrystallineHelper",
+      "version": "1.17.3",
+      "size": 659906,
+      "sha256": "5f7aa68c1cd3ef3b2a620b79e2a49d2a7f943525a938a30269ae3995345f281b"
+    },
+    {
+      "file": "ExtendedVariantMode.zip",
+      "label": "ExtendedVariantMode",
+      "version": "0.51.3",
+      "size": 506228,
+      "sha256": "7e704b37bb7d49bb489fd0558ae900b81a539d8b37c544a6a58341cdb469eb13"
+    },
+    {
+      "file": "FemtoHelper.zip",
+      "label": "FemtoHelper",
+      "version": "1.16.9",
+      "size": 11518677,
+      "sha256": "2e70b7064023955da50ecb038d3d22f967e0c3dca3def3189dd3838bc39a42e5"
+    },
+    {
+      "file": "FrostHelper.zip",
+      "label": "FrostHelper",
+      "version": "1.81.2",
+      "size": 1214494,
+      "sha256": "fe90016b025be1408850f03f50d6378d98d88b6d517ea3dfd3c7158f61729c1a"
+    },
+    {
+      "file": "HonlyHelper.zip",
+      "label": "HonlyHelper",
+      "version": "1.7.5",
+      "size": 1042358,
+      "sha256": "6a2d0f04a5be3a9c9c3bf66ec7e93701398a64d5a0e72add5df682e860e7d08d"
+    },
+    {
+      "file": "KoseiHelper.zip",
+      "label": "KoseiHelper",
+      "version": "1.24.2.0",
+      "size": 1634104,
+      "sha256": "9c8de60a6bd791949198fc4e6c3c013d7c586ffccf71802d889ad7640f433187"
+    },
+    {
+      "file": "MaxHelpingHand.zip",
+      "label": "MaxHelpingHand",
+      "version": "1.40.12",
+      "size": 964757,
+      "sha256": "6f7a06b26b207d346c1c77166d45efb35a358efc704a5558aea9f2b947c8111c"
+    },
+    {
+      "file": "OutbackHelper.zip",
+      "label": "OutbackHelper",
+      "version": "1.7.3",
+      "size": 46206,
+      "sha256": "0005f588824ccfc1c593551c8b166c306d7161e1d04cd4ec6524ce51403680dd"
+    },
+    {
+      "file": "PandorasBox.zip",
+      "label": "PandorasBox",
+      "version": "1.0.49",
+      "size": 245309,
+      "sha256": "25f9c7d6792983ac697e3780667fb0963233c0c08f6e528f5c6d9fe732cded05"
+    },
+    {
+      "file": "VivHelper.zip",
+      "label": "VivHelper",
+      "version": "1.14.10",
+      "size": 6543567,
+      "sha256": "9a95f51659ccfcb78404f9610307918d6114fc824298fbb8493651ec7c80215a"
+    }
+  ]
+}

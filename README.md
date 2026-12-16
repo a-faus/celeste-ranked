@@ -1,0 +1,37 @@
+# Celeste Ranked browser launcher
+
+This repository publishes one Celeste browser launcher for Celeste Ranked. The game runs in desktop Chrome or Edge through the Webleste WebAssembly port. The launcher prepares the Celeste game data, installs Everest, places Celeste Ranked and its required helpers in an isolated mod folder, then starts the game.
+
+The first browser launch downloads about 868 MB of Celeste game data from the existing [a-faus Celeste browser package](https://github.com/a-faus/celeste-browser). Everest is downloaded from its current stable channel when the browser runtime patches Celeste. Ranked requires Everest 1.6662.0 or newer.
+
+## Included mod archives
+
+The launcher installs only these 13 mod archives into its private browser mod folder. Versions and SHA-256 hashes are recorded in [`public-site/game/package-manifest.json`](public-site/game/package-manifest.json). Each archive is verified before installation.
+
+| Mod | Version | Why it is included |
+| --- | --- | --- |
+| Celeste Ranked | 0.2.2 | The game mode |
+| RankedLobby | 1.1.0 | Ranked multiplayer lobby |
+| CommunalHelper | 1.25.10 | RankedLobby dependency |
+| CrystallineHelper | 1.17.3 | RankedLobby dependency |
+| ExtendedVariantMode | 0.51.3 | RankedLobby dependency |
+| FemtoHelper | 1.16.9 | RankedLobby dependency |
+| FrostHelper | 1.81.2 | RankedLobby dependency |
+| HonlyHelper | 1.7.5 | RankedLobby dependency |
+| KoseiHelper | 1.24.2.0 | RankedLobby dependency |
+| MaxHelpingHand | 1.40.12 | RankedLobby dependency |
+| OutbackHelper | 1.7.3 | RankedLobby dependency |
+| Pandora's Box | 1.0.49 | RankedLobby dependency |
+| VivHelper | 1.14.10 | RankedLobby dependency |
+
+Everest itself is installed by the Webleste runtime and is not an additional ZIP in the mod folder.
+
+## Browser storage
+
+Game files and Ranked's mod folder use an isolated OPFS namespace so this launcher does not replace the mod folders in the other a-faus pages. Saves use the shared browser-local Celeste save folder and are not uploaded or synced. Keep only one browser Celeste game open while playing.
+
+## Deploying
+
+GitHub Pages deploys the contents of `public-site` using the workflow in `.github/workflows/pages.yml`. The game data is fetched from the Celeste browser package at runtime. The browser bootstrap verifies every downloaded game chunk and mod archive with SHA-256 before saving it.
+
+The browser runtime is based on [Webleste](https://github.com/MercuryWorkshop/celeste-wasm). Cross-origin isolation is provided by `coi-serviceworker`, under the included MIT license. Everest's license notice is also included in `public-site`.
