@@ -5,6 +5,7 @@ import {
 } from "./shared-saves.mjs?ranked-only-v1";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v3";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
@@ -369,10 +370,12 @@ async function loadGameApp() {
 	for (const cssFile of entry.css || []) {
 		const link = document.createElement("link");
 		link.rel = "stylesheet";
-		link.href = "./" + cssFile;
+		link.href = new URL(cssFile, document.baseURI).href;
 		document.head.append(link);
 	}
-	await import("./" + entry.file + "?ranked-only-v1");
+	const appUrl = new URL(entry.file, document.baseURI);
+	appUrl.searchParams.set("ranked-only-v1", "");
+	await import(appUrl.href);
 }
 
 async function start() {
@@ -409,6 +412,16 @@ async function start() {
 		await loadGameApp();
 		await waitForGameReady(5 * 60 * 1000);
 		await installEverestAndPatch(root);
+		if (sessionStorage.getItem(PATCHED_RUNTIME_RELOAD_KEY) !== "1") {
+			sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
+			phase = "Mounting the patched Celeste runtime";
+			status("Celeste is patched. Reloading once to mount its game files…");
+			const rankedUrl = new URL(location.href);
+			rankedUrl.searchParams.set("ranked", "1");
+			history.replaceState(history.state, "", rankedUrl);
+			location.reload();
+			return;
+		}
 		await waitForEverest(root, 10 * 60 * 1000);
 		const play = await waitForPlayButton(30000);
 		phase = "Starting Celeste Ranked";
