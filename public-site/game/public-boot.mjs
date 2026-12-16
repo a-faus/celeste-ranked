@@ -295,7 +295,9 @@ async function installRankedMods(mods, packages, runtimeMods) {
 		if (!bytes) {
 			phase = "Installing " + pkg.label;
 			status("Installing the Celeste Ranked mod set (" + (index + 1) + " of " + packages.length + "): " + pkg.label);
-			const response = await fetch("./mods/" + encodeURIComponent(pkg.file), { cache: "no-cache" });
+			const packageUrl = new URL("./mods/" + encodeURIComponent(pkg.file), document.baseURI);
+			packageUrl.searchParams.set("sha256", pkg.sha256);
+			const response = await fetch(packageUrl, { cache: "no-store" });
 			if (!response.ok) throw new Error(pkg.label + " download failed (HTTP " + response.status + ").");
 			bytes = new Uint8Array(await response.arrayBuffer());
 			if (bytes.byteLength !== pkg.size || (await hashHex(bytes)) !== pkg.sha256) {
@@ -415,7 +417,7 @@ async function start() {
 	}
 	const origin = await navigator.storage.getDirectory();
 	const root = await origin.getDirectoryHandle(GAME_ROOT, { create: true });
-	const manifestResponse = await fetch("./package-manifest.json", { cache: "no-cache" });
+	const manifestResponse = await fetch("./package-manifest.json?launch=" + Date.now(), { cache: "no-store" });
 	if (!manifestResponse.ok) throw new Error("The Celeste Ranked package manifest could not be loaded.");
 	const manifest = await manifestResponse.json();
 	if (!manifest.base?.chunks?.length || manifest.rankedMods?.length !== 13) {
