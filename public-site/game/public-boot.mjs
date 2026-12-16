@@ -318,6 +318,53 @@ async function waitForEverest(root, timeoutMs) {
 	throw new Error("Everest did not finish installing. Retry the launch and check the browser console if it repeats.");
 }
 
+async function installEverestFiles(root, patcher) {
+	try {
+		const celeste = await root.getDirectoryHandle("Celeste");
+		const everest = await celeste.getDirectoryHandle("Everest");
+		const assembly = await everest.getFileHandle("Celeste.Mod.mm.dll");
+		if ((await assembly.getFile()).size > 0) return;
+	} catch (error) {
+		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
+	}
+
+	try {
+		await root.getFileHandle("everest.zip");
+	} catch (error) {
+		if (error.name !== "NotFoundError") throw error;
+		const proxyFetch = globalThis.epoxyFetch;
+		if (typeof proxyFetch !== "function") {
+			throw new Error("The Webleste download proxy was not ready to fetch Everest.");
+		}
+		phase = "Downloading stable Everest";
+		status("Downloading the current stable Everest build…");
+		const updater = await proxyFetch("https://everestapi.github.io/everestupdater.txt");
+		if (!updater.ok) throw new Error(`Everest version lookup failed (HTTP ${updater.status}).`);
+		const versionsUrl = (await updater.text()).trim();
+		if (!versionsUrl) throw new Error("Everest did not provide its version list URL.");
+		const versionsResponse = await proxyFetch(`${versionsUrl}?supportsNativeBuilds=true`);
+		if (!versionsResponse.ok) throw new Error(`Everest version list failed (HTTP ${versionsResponse.status}).`);
+		const versions = await versionsResponse.json();
+		const build = versions.find((item) => item.branch === "stable");
+		if (!build?.mainDownload) throw new Error("No stable Everest build is currently available.");
+		const archiveResponse = await proxyFetch(build.mainDownload);
+		if (!archiveResponse.ok) throw new Error(`Everest download failed (HTTP ${archiveResponse.status}).`);
+		const archive = await archiveResponse.arrayBuffer();
+		if (!archive.byteLength) throw new Error("Everest download was empty.");
+		await writeBytes(root, "everest.zip", archive);
+	}
+
+	phase = "Extracting Everest files";
+	status("Installing the stable Everest loader…");
+	if (!(await patcher.ExtractEverest())) {
+		throw new Error("Webleste could not extract the Everest download.");
+	}
+	const celeste = await root.getDirectoryHandle("Celeste");
+	const everest = await celeste.getDirectoryHandle("Everest");
+	const assembly = await everest.getFileHandle("Celeste.Mod.mm.dll");
+	if (!(await assembly.getFile()).size) throw new Error("Everest extracted without its loader assembly.");
+}
+
 async function installEverestAndPatch(root) {
 	const marker = ".PublicPatch-celeste-ranked-v1";
 	try {
@@ -333,12 +380,13 @@ async function installEverestAndPatch(root) {
 	}
 
 	phase = "Installing Everest for Celeste Ranked";
-	status("Downloading the current stable Everest build and applying the browser patch…");
+	status("Preparing stable Everest and applying the browser patch…");
 	await backupAndRemoveLegacyCelesteDll(root);
 	const patcher = globalThis.wasm?.exports?.Patcher;
 	if (typeof patcher?.PatchCeleste !== "function") {
 		throw new Error("The Webleste patcher was not available after runtime initialization.");
 	}
+	await installEverestFiles(root, patcher);
 	const success = await patcher.PatchCeleste(true);
 	if (!success) throw new Error("Webleste could not install Everest and patch the Celeste executable.");
 	await writeText(root, marker, "ranked-everest-ready-v1");
