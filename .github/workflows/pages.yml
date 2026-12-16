@@ -19,12 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: public-site
           name: celeste-ranked-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
         with:
           artifact_name: celeste-ranked-pages-${{ github.run_id }}-${{ github.run_attempt }}
