@@ -22,6 +22,9 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public-site
+          name: celeste-ranked-pages-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: celeste-ranked-pages-${{ github.run_id }}-${{ github.run_attempt }}
