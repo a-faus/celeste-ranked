@@ -230,8 +230,8 @@ var e=!0;const t=async()=>WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,
       },
       {
         "virtualPath": "Steamworks.NET.dll",
-        "name": "Steamworks.NET.jaz5em34sg.dll",
-        "hash": "sha256-Faj4NXPqE7DQpzKBMEedtBVBVr2wav43qv6UvMQQNUo=",
+        "name": "Steamworks.NET.rankedfix1.dll",
+        "hash": "sha256-OyU6aNFVVTjtfRVSJCxoV2+PuSHEZwLMomtMWr4U3xU=",
         "cache": "force-cache"
       },
       {
