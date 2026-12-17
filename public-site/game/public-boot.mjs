@@ -74,9 +74,9 @@ async function ensureCelesteExecutable(root) {
 	}
 	const button = document.querySelector("#select-celeste-exe");
 	const input = document.querySelector("#celeste-exe");
-	if (!button || !input) throw new Error("Select the managed Celeste.dll or Celeste.exe from your FNA Celeste installation to continue.");
+	if (!button || !input) throw new Error("Select a clean Celeste.exe or Celeste.dll from your FNA Celeste installation to continue.");
 	phase = "Waiting for Celeste.exe";
-	status("Select the managed Celeste.dll or Celeste.exe from your FNA Celeste folder. On Windows, choose Celeste.dll. It stays in this browser profile and is not uploaded.");
+	status("Select a clean, unmodified Celeste assembly. If Everest is installed, choose orig/Celeste.exe. The file stays in this browser profile and is not uploaded.");
 	button.style.display = "inline-block";
 	const selected = await new Promise((resolve, reject) => {
 		input.addEventListener("change", () => resolve(input.files?.[0] || null), { once: true });
@@ -85,7 +85,7 @@ async function ensureCelesteExecutable(root) {
 	});
 	button.style.display = "none";
 	input.value = "";
-	if (!selected || !["celeste.exe", "celeste.dll"].includes(selected.name.toLowerCase())) throw new Error("Choose the managed Celeste.dll or Celeste.exe from your installed FNA Celeste folder. On Windows, choose Celeste.dll.");
+	if (!selected || !["celeste.exe", "celeste.dll"].includes(selected.name.toLowerCase())) throw new Error("Choose a clean Celeste.exe or Celeste.dll from your installed FNA Celeste folder.");
 	const bytes = new Uint8Array(await selected.arrayBuffer());
 	if (bytes.byteLength < 1024 * 1024 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) throw new Error("The selected Celeste.exe file is invalid or incomplete.");
 	await writeBytes(root, "Celeste.exe", bytes);
@@ -470,7 +470,7 @@ async function installEverestAndPatch(root, runtime) {
 	const success = await patcher.PatchCeleste(true);
 	if (!success) {
 		await root.removeEntry(".PublicCelesteAssembly-v1").catch(() => {});
-		throw new Error("Webleste could not patch this Celeste file using official Everest " + runtime.version + ". On Windows, retry and choose the managed Celeste.dll file.");
+		throw new Error("Webleste could not patch this Celeste file using official Everest " + runtime.version + ". Retry with the clean original, such as orig/Celeste.exe from an Everest install.");
 	}
 	await writeText(root, marker, runtime.id);
 	return true;
@@ -505,7 +505,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v10", "");
+		appUrl.searchParams.set("ranked-only-v11", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");

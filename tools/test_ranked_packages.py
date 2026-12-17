@@ -90,13 +90,13 @@ def main() -> None:
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     page = (GAME / "index.html").read_text(encoding="utf-8")
     assert "Choose game assembly" in page
-    assert "managed Celeste.dll" in page
+    assert "orig/Celeste.exe" in page
     assert 'await ensureCelesteExecutable(root);' in boot
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v21" in page
-    assert 'appUrl.searchParams.set("ranked-only-v10"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v22" in page
+    assert 'appUrl.searchParams.set("ranked-only-v11"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
