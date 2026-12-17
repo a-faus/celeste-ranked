@@ -84,6 +84,8 @@ def main() -> None:
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "markerValue === pkg.id" in boot
+    assert "await syncEverestLoaderAssemblies(root)" in boot
+    assert '"Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"' in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
     assert '"-launcher-v2"' in boot

@@ -64,6 +64,15 @@ async function writeBytes(folder, name, bytes) {
 	}
 }
 
+async function syncEverestLoaderAssemblies(root) {
+	const celeste = await root.getDirectoryHandle("Celeste");
+	const everest = await celeste.getDirectoryHandle("Everest");
+	for (const name of ["Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"]) {
+		const source = await everest.getFileHandle(name).then((handle) => handle.getFile());
+		await writeBytes(root, name, await source.arrayBuffer());
+	}
+}
+
 async function restoreOriginalCelesteDll(root) {
 	try {
 		const current = await root.getFileHandle("Celeste.dll");
@@ -283,6 +292,7 @@ async function installEverestRuntime(root, pkg) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
 	}
 	if (installed) {
+		await syncEverestLoaderAssemblies(root);
 		progressElement.value = 92;
 		return;
 	}
@@ -305,6 +315,7 @@ async function installEverestRuntime(root, pkg) {
 			lastUpdate = performance.now();
 		}
 	});
+	await syncEverestLoaderAssemblies(root);
 	const installedCeleste = await root.getDirectoryHandle("Celeste");
 	const everest = await installedCeleste.getDirectoryHandle("Everest");
 	await everest.getFileHandle("Celeste.Mod.mm.dll");
