@@ -203,5 +203,18 @@
       "size": 6543567,
       "sha256": "9a95f51659ccfcb78404f9610307918d6114fc824298fbb8493651ec7c80215a"
     }
-  ]
+  ],
+  "everestRuntime": {
+    "id": "everest-framework-v1-6771",
+    "version": "1.6771.0",
+    "bytes": 9110904,
+    "files": 60,
+    "chunks": [
+      {
+        "url": "./data/everest-framework.tar.gz",
+        "size": 9110904,
+        "sha256": "44d345e192dce1d087f9a355a87117f0f7070f88c4c255cf7c85dca0d82d6ecc"
+      }
+    ]
+  }
 }

@@ -5,7 +5,7 @@ import {
 } from "./shared-saves.mjs?ranked-only-v1";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
-const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v4";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v5";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
@@ -260,6 +260,49 @@ async function installBaseGame(root, base) {
 	await writeText(root, marker, base.id);
 }
 
+async function installEverestRuntime(root, pkg) {
+	if (!pkg?.chunks?.length) {
+		throw new Error("The verified browser-compatible Everest runtime package is missing.");
+	}
+	const marker = ".PublicPackage-" + pkg.id;
+	try {
+		await root.getFileHandle(marker);
+		const celeste = await root.getDirectoryHandle("Celeste");
+		const everest = await celeste.getDirectoryHandle("Everest");
+		await everest.getFileHandle("Celeste.Mod.mm.dll");
+		progressElement.value = 92;
+		return;
+	} catch (error) {
+		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
+	}
+
+	phase = "Installing verified Everest " + pkg.version;
+	status("Installing the verified official Everest runtime…");
+	const celesteRoot = await root.getDirectoryHandle("Celeste", { create: true });
+	try {
+		await celesteRoot.removeEntry("Everest", { recursive: true });
+	} catch (error) {
+		if (error.name !== "NotFoundError") throw error;
+	}
+	const stream = packageStream(pkg, (fraction) => {
+		progressElement.value = 86 + fraction * 6;
+	});
+	let lastUpdate = 0;
+	await extractTar(stream, root, (name) => {
+		if (performance.now() - lastUpdate > 300) {
+			status("Installing Everest runtime: " + name);
+			lastUpdate = performance.now();
+		}
+	});
+	const installedCeleste = await root.getDirectoryHandle("Celeste");
+	const everest = await installedCeleste.getDirectoryHandle("Everest");
+	await everest.getFileHandle("Celeste.Mod.mm.dll");
+	await everest.getFileHandle("Celeste.Mod.mm.deps.json");
+	await root.getFileHandle("CustomCeleste.dll");
+	await writeText(root, marker, pkg.id);
+	progressElement.value = 92;
+}
+
 async function ensurePackageFile(folder, pkg, bytes) {
 	try {
 		const current = await folder.getFileHandle(pkg.file).then((entry) => entry.getFile());
@@ -306,7 +349,7 @@ async function installRankedMods(mods, packages, runtimeMods) {
 			await writeBytes(mods, pkg.file, bytes);
 		}
 		await ensurePackageFile(runtimeMods, pkg, bytes);
-		progressElement.value = 86 + ((index + 1) / packages.length) * 12;
+		progressElement.value = 92 + ((index + 1) / packages.length) * 7;
 	}
 }
 
@@ -338,8 +381,8 @@ async function waitForEverest(root, timeoutMs) {
 	throw new Error("Everest did not finish installing. Retry the launch and check the browser console if it repeats.");
 }
 
-async function installEverestAndPatch(root) {
-	const marker = ".PublicPatch-celeste-ranked-v1";
+async function installEverestAndPatch(root, runtime) {
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id;
 	try {
 		await root.getFileHandle(marker);
 		const patched = await root.getFileHandle("CustomCeleste.dll");
@@ -353,14 +396,14 @@ async function installEverestAndPatch(root) {
 	}
 
 	phase = "Installing Everest for Celeste Ranked";
-	status("Downloading the current stable Everest build and applying the browser patch…");
+	status("Applying the browser patch to official Everest " + runtime.version + "…");
 	await backupAndRemoveLegacyCelesteDll(root);
 	const patcher = globalThis.wasm?.exports?.Patcher;
 	if (typeof patcher?.PatchCeleste !== "function") {
 		throw new Error("The Webleste patcher was not available after runtime initialization.");
 	}
 	const success = await patcher.PatchCeleste(true);
-	if (!success) throw new Error("Webleste could not install Everest and patch the Celeste executable.");
+	if (!success) throw new Error("Webleste could not apply its browser patch using official Everest " + runtime.version + ".");
 	await writeText(root, marker, "ranked-everest-ready-v1");
 }
 
@@ -397,6 +440,9 @@ async function loadGameApp() {
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");
+	rankedUrl.searchParams.set("prepatched", "1");
+	rankedUrl.searchParams.set("mods", "1");
+	rankedUrl.searchParams.set("mode", "ranked");
 	history.replaceState(history.state, "", rankedUrl);
 	await import(appUrl.href);
 }
@@ -420,12 +466,13 @@ async function start() {
 	const manifestResponse = await fetch("./package-manifest.json?launch=" + Date.now(), { cache: "no-store" });
 	if (!manifestResponse.ok) throw new Error("The Celeste Ranked package manifest could not be loaded.");
 	const manifest = await manifestResponse.json();
-	if (!manifest.base?.chunks?.length || manifest.rankedMods?.length !== 13) {
-		throw new Error("The base game or Celeste Ranked mod package is incomplete.");
+	if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length || manifest.rankedMods?.length !== 13) {
+		throw new Error("The base game, verified Everest runtime, or Celeste Ranked mod package is incomplete.");
 	}
 	await navigator.storage.persist?.().catch(() => false);
 	await withSaveSession(navigator.locks, async () => {
 		await installBaseGame(root, manifest.base);
+		await installEverestRuntime(root, manifest.everestRuntime);
 		phase = "Connecting shared browser-local saves";
 		status("Connecting the saves shared with your other Celeste browser launchers…");
 		await migrateSharedSaves(origin);
@@ -438,7 +485,7 @@ async function start() {
 		progressElement.value = 100;
 		await loadGameApp();
 		await waitForGameReady(5 * 60 * 1000);
-		await installEverestAndPatch(root);
+		await installEverestAndPatch(root, manifest.everestRuntime);
 		if (sessionStorage.getItem(PATCHED_RUNTIME_RELOAD_KEY) !== "1") {
 			sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
 			phase = "Mounting the patched Celeste runtime";
