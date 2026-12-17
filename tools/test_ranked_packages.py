@@ -96,11 +96,11 @@ def main() -> None:
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v24" in page
+    assert "public-boot.mjs?ranked-prebuilt-v25" in page
     assert 'appUrl.searchParams.set("ranked-only-v13"' in boot
     assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
     assert 'dotnet-vanilla.js?ranked-runtime-v2' in boot
-    assert 'launcher-v8"' in boot
+    assert 'launcher-v9"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
@@ -111,7 +111,13 @@ def main() -> None:
     assert '"Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"' in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
-    assert "markerValue === runtime.id" in boot
+    assert 'fs?.readFile?.("/libsdl/CustomCeleste.dll")' in boot
+    assert 'fs?.readFile?.("/libsdl/Celeste/Everest/MMHOOK_Celeste.dll")' in boot
+    assert 'await writeBytes(root, "CustomCeleste.dll", patchedAssembly)' in boot
+    assert 'await writeBytes(everest, "MMHOOK_Celeste.dll", generatedHook)' in boot
+    assert 'await writeBytes(root, "MMHOOK_Celeste.dll", generatedHook)' in boot
+    assert 'markerValue === expectedMarker' in boot
+    assert 'containsAscii(patchedAssembly, "Celeste.Mod.Everest")' in boot
     assert "hasPrepatchedEverestAssembly" not in boot
 
     runtime_entry = GAME / "_framework" / "dotnet-vanilla.js"

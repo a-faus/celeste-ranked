@@ -40,6 +40,17 @@ async function hashHex(bytes) {
 	return bytesToHex(await crypto.subtle.digest("SHA-256", bytes));
 }
 
+function containsAscii(bytes, text) {
+	const needle = new TextEncoder().encode(text);
+	outer: for (let i = 0; i <= bytes.length - needle.length; i++) {
+		for (let j = 0; j < needle.length; j++) {
+			if (bytes[i + j] !== needle[j]) continue outer;
+		}
+		return true;
+	}
+	return false;
+}
+
 async function writeText(folder, name, value) {
 	const file = await folder.getFileHandle(name, { create: true });
 	const writer = await file.createWritable();
@@ -445,7 +456,7 @@ async function waitForEverest(root, timeoutMs) {
 async function installEverestAndPatch(root, runtime) {
 	await backupAndRemoveLegacyCelesteDll(root);
 	prepareExecutablePatchSource();
-	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v8";
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v9";
 	try {
 		const markerFile = await root.getFileHandle(marker);
 		const markerValue = await markerFile.getFile().then((file) => file.text());
@@ -455,8 +466,15 @@ async function installEverestAndPatch(root, runtime) {
 		const everest = await celeste.getDirectoryHandle("Everest");
 		const runtimeAssembly = await everest.getFileHandle("Celeste.Mod.mm.dll");
 		const runtimeFile = await runtimeAssembly.getFile();
-		if (markerValue === runtime.id && patchedFile.size > 0 && runtimeFile.size > 0 &&
-			(await hashHex(await runtimeFile.arrayBuffer())) === runtime.assemblySha256) return false;
+		const patchedBytes = new Uint8Array(await patchedFile.arrayBuffer());
+		const nestedHook = await everest.getFileHandle("MMHOOK_Celeste.dll").then((handle) => handle.getFile());
+		const rootHook = await root.getFileHandle("MMHOOK_Celeste.dll").then((handle) => handle.getFile());
+		const nestedHookBytes = new Uint8Array(await nestedHook.arrayBuffer());
+		const rootHookBytes = new Uint8Array(await rootHook.arrayBuffer());
+		const expectedMarker = `${runtime.id}:launcher-v9:${await hashHex(patchedBytes)}:${await hashHex(nestedHookBytes)}`;
+		if (markerValue === expectedMarker && patchedBytes.length > 0 && containsAscii(patchedBytes, "Celeste.Mod.Everest") &&
+			nestedHookBytes.length > 0 && await hashHex(rootHookBytes) === await hashHex(nestedHookBytes) &&
+			runtimeFile.size > 0 && (await hashHex(await runtimeFile.arrayBuffer())) === runtime.assemblySha256) return false;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
 	}
@@ -472,7 +490,19 @@ async function installEverestAndPatch(root, runtime) {
 		await root.removeEntry(".PublicCelesteAssembly-v1").catch(() => {});
 		throw new Error("Webleste could not patch this Celeste file using official Everest " + runtime.version + ". Retry with the clean original, such as orig/Celeste.exe from an Everest install.");
 	}
-	await writeText(root, marker, runtime.id);
+	const fs = globalThis.wasm?.Module?.FS;
+	const patchedAssembly = fs?.readFile?.("/libsdl/CustomCeleste.dll");
+	const generatedHook = fs?.readFile?.("/libsdl/Celeste/Everest/MMHOOK_Celeste.dll");
+	if (!patchedAssembly?.length || !containsAscii(patchedAssembly, "Celeste.Mod.Everest")) {
+		throw new Error("Everest reported a successful patch, but its loader code is missing from the output assembly.");
+	}
+	if (!generatedHook?.length) throw new Error("Everest reported a successful patch, but its generated hook assembly is missing.");
+	const everest = await root.getDirectoryHandle("Celeste").then((folder) => folder.getDirectoryHandle("Everest"));
+	await writeBytes(root, "CustomCeleste.dll", patchedAssembly);
+	await writeBytes(everest, "MMHOOK_Celeste.dll", generatedHook);
+	await writeBytes(root, "MMHOOK_Celeste.dll", generatedHook);
+	const patchValue = `${runtime.id}:launcher-v9:${await hashHex(patchedAssembly)}:${await hashHex(generatedHook)}`;
+	await writeText(root, marker, patchValue);
 	return true;
 }
 
