@@ -5,7 +5,7 @@ import {
 } from "./shared-saves.mjs?ranked-only-v1";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
-const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v6";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v7";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
@@ -100,6 +100,13 @@ async function backupAndRemoveLegacyCelesteDll(root) {
 	const executable = await root.getFileHandle("Celeste.exe").then((handle) => handle.getFile());
 	if (!executable.size) throw new Error("Celeste.exe is empty. The existing Celeste assembly was kept.");
 	await root.removeEntry("Celeste.dll");
+}
+
+function prepareExecutablePatchSource() {
+	const fs = globalThis.wasm?.Module?.FS;
+	if (!fs?.analyzePath || !fs.unlink) throw new Error("The browser game filesystem is not ready for Everest patching.");
+	if (fs.analyzePath("/libsdl/Celeste.dll").exists) fs.unlink("/libsdl/Celeste.dll");
+	if (!fs.analyzePath("/libsdl/Celeste.exe").exists) throw new Error("Celeste.exe is missing from the browser game filesystem.");
 }
 
 class ByteReader {
@@ -408,7 +415,8 @@ async function waitForEverest(root, timeoutMs) {
 
 async function installEverestAndPatch(root, runtime) {
 	await backupAndRemoveLegacyCelesteDll(root);
-	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v6";
+	prepareExecutablePatchSource();
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v7";
 	try {
 		const markerFile = await root.getFileHandle(marker);
 		const markerValue = await markerFile.getFile().then((file) => file.text());
@@ -465,7 +473,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-	appUrl.searchParams.set("ranked-only-v5", "");
+	appUrl.searchParams.set("ranked-only-v6", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");

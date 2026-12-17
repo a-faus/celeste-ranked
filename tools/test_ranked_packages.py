@@ -87,10 +87,11 @@ def main() -> None:
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     page = (GAME / "index.html").read_text(encoding="utf-8")
-    assert "public-boot.mjs?ranked-prebuilt-v15" in page
-    assert 'appUrl.searchParams.set("ranked-only-v5"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v16" in page
+    assert 'appUrl.searchParams.set("ranked-only-v6"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
+    assert "prepareExecutablePatchSource()" in boot
     assert "pkg.assemblySha256" in boot and "pkg.hookSha256" in boot
     assert "location.reload()" in boot
     assert "markerValue === pkg.id" in boot
@@ -98,7 +99,7 @@ def main() -> None:
     assert '"Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"' in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
-    assert '"-launcher-v6"' in boot
+    assert '"-launcher-v7"' in boot
     assert "markerValue === runtime.id" in boot
     assert "hasPrepatchedEverestAssembly" not in boot
     print("PASS: 13 verified Ranked archives and official Everest 1.6722.0 browser runtime.")
