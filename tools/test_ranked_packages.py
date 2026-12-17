@@ -86,6 +86,7 @@ def main() -> None:
     assert "t.unlink(e),t.writeFile(e,u)" in app.read_text(encoding="utf-8")
     assert "CELESTE_LAUNCHER_BRANDING" in app.read_text(encoding="utf-8")
     assert "Celeste runtime initialization failed" in app.read_text(encoding="utf-8")
+    assert "Failed to mount Everest file" in app.read_text(encoding="utf-8")
     assert "Unexpected files in the temporary Celeste folder" not in app.read_text(encoding="utf-8")
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
@@ -96,8 +97,9 @@ def main() -> None:
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v25" in page
-    assert 'appUrl.searchParams.set("ranked-only-v13"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v26" in page
+    assert 'appUrl.searchParams.set("ranked-only-v14"' in boot
+    assert 'globalThis.__CELESTE_RUNTIME_ERROR__' in boot
     assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
     assert 'dotnet-vanilla.js?ranked-runtime-v2' in boot
     assert 'launcher-v9"' in boot

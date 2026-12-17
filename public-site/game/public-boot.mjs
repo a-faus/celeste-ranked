@@ -429,6 +429,9 @@ async function waitForGameReady(timeoutMs) {
 	const deadline = Date.now() + timeoutMs;
 	while (Date.now() < deadline) {
 		if (globalThis.gameState?.ready === true) return;
+		if (globalThis.__CELESTE_RUNTIME_ERROR__) {
+			throw new Error("The browser game failed during startup: " + globalThis.__CELESTE_RUNTIME_ERROR__);
+		}
 		await new Promise((resolve) => setTimeout(resolve, 250));
 	}
 	throw new Error("The Webleste game runtime did not finish initializing. Retry the launch.");
@@ -535,7 +538,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v13", "");
+		appUrl.searchParams.set("ranked-only-v14", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked";
 	globalThis.__CELESTE_DOTNET_URL__ = new URL(
