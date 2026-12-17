@@ -88,8 +88,8 @@ def main() -> None:
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     page = (GAME / "index.html").read_text(encoding="utf-8")
-    assert "public-boot.mjs?ranked-prebuilt-v17" in page
-    assert 'appUrl.searchParams.set("ranked-only-v7"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v18" in page
+    assert 'appUrl.searchParams.set("ranked-only-v8"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
