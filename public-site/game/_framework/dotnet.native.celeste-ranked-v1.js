@@ -1,5 +1,5 @@
-import {installSaveRouting} from "../shared-saves.mjs?mauve-saves-v6";
-await installSaveRouting("hell-gym");
+import {installSaveRouting} from "../shared-saves.mjs?ranked-runtime-v2";
+await installSaveRouting("ranked");
 
 
 var createDotnetRuntime = (() => {

@@ -505,11 +505,11 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v12", "");
+		appUrl.searchParams.set("ranked-only-v13", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked";
 	globalThis.__CELESTE_DOTNET_URL__ = new URL(
-		"./_framework/dotnet-vanilla.js?ranked-runtime-v1",
+		"./_framework/dotnet-vanilla.js?ranked-runtime-v2",
 		document.baseURI
 	).href;
 	const rankedUrl = new URL(location.href);

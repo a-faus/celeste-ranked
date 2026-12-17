@@ -96,10 +96,10 @@ def main() -> None:
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v23" in page
-    assert 'appUrl.searchParams.set("ranked-only-v12"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v24" in page
+    assert 'appUrl.searchParams.set("ranked-only-v13"' in boot
     assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
-    assert 'dotnet-vanilla.js?ranked-runtime-v1' in boot
+    assert 'dotnet-vanilla.js?ranked-runtime-v2' in boot
     assert 'launcher-v8"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
@@ -115,13 +115,16 @@ def main() -> None:
     assert "hasPrepatchedEverestAssembly" not in boot
 
     runtime_entry = GAME / "_framework" / "dotnet-vanilla.js"
-    runtime_native = GAME / "_framework" / "dotnet.native.hell-gym-v1.js"
+    runtime_native = GAME / "_framework" / "dotnet.native.celeste-ranked-v1.js"
     assert runtime_entry.is_file() and runtime_native.is_file()
     runtime_text = runtime_entry.read_text(encoding="utf-8")
     runtime_match = re.search(r"/\*json-start\*/(.*?)/\*json-end\*/", runtime_text, re.S)
     assert runtime_match is not None, "Ranked vanilla runtime configuration was not found"
     runtime_config = json.loads(runtime_match.group(1))
     runtime_resources = runtime_config["resources"]
+    assert runtime_resources["jsModuleNative"][0]["name"] == "dotnet.native.celeste-ranked-v1.js"
+    native_text = runtime_native.read_text(encoding="utf-8")
+    assert 'await installSaveRouting("ranked");' in native_text
     for resource_group in runtime_resources.values():
         if not isinstance(resource_group, list):
             continue
