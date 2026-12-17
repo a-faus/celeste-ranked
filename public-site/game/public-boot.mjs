@@ -385,6 +385,21 @@ async function waitForEverest(root, timeoutMs) {
 	throw new Error("Everest did not finish installing. Retry the launch and check the browser console if it repeats.");
 }
 
+async function hasPrepatchedEverestAssembly(root) {
+	try {
+		const assembly = await root.getFileHandle("CustomCeleste.dll");
+		const assemblyFile = await assembly.getFile();
+		const sidecar = await root.getFileHandle("Celeste.Mod.mm.dll");
+		const sidecarFile = await sidecar.getFile();
+		const hook = await root.getFileHandle("MMHOOK_Celeste.dll");
+		const hookFile = await hook.getFile();
+		return assemblyFile.size > 0 && sidecarFile.size > 0 && hookFile.size > 0 && globalThis.gameState?.hasEverest === true;
+	} catch (error) {
+		if (["NotFoundError", "TypeMismatchError"].includes(error.name)) return false;
+		throw error;
+	}
+}
+
 async function installEverestAndPatch(root, runtime) {
 	await restoreOriginalCelesteDll(root);
 	const marker = ".PublicPatch-celeste-ranked-" + runtime.id;
@@ -398,6 +413,14 @@ async function installEverestAndPatch(root, runtime) {
 		if (patchedFile.size > 0) return;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
+	}
+
+	if (await hasPrepatchedEverestAssembly(root)) {
+		phase = "Using the prepared Celeste assembly";
+		status("Using the Everest-enabled Celeste assembly from the verified browser game package…");
+		await writeText(root, marker, "prepatched-everest-ready-v1");
+		sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
+		return;
 	}
 
 	phase = "Installing Everest for Celeste Ranked";

@@ -205,15 +205,15 @@
     }
   ],
   "everestRuntime": {
-    "id": "everest-framework-v1-6696",
-    "version": "1.6696.0",
-    "bytes": 9108613,
+    "id": "everest-framework-v1-6722",
+    "version": "1.6722.0",
+    "bytes": 9108991,
     "files": 60,
     "chunks": [
       {
         "url": "./data/everest-framework.tar.gz",
-        "size": 9108613,
-        "sha256": "6aa616e3095fde4c0e9fc961d99b8273819ec4a7f07742ad3e914491468dcb6f"
+        "size": 9108991,
+        "sha256": "fea43aec3224ee4aa2c9ae5208e466580960305e4a3847eba423dd7f4a5c1326"
       }
     ]
   }
