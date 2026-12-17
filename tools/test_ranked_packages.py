@@ -4,6 +4,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import json
+import re
 import tarfile
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -95,8 +96,11 @@ def main() -> None:
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v22" in page
-    assert 'appUrl.searchParams.set("ranked-only-v11"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v23" in page
+    assert 'appUrl.searchParams.set("ranked-only-v12"' in boot
+    assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
+    assert 'dotnet-vanilla.js?ranked-runtime-v1' in boot
+    assert 'launcher-v8"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
@@ -107,9 +111,40 @@ def main() -> None:
     assert '"Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"' in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
-    assert '"-launcher-v7"' in boot
     assert "markerValue === runtime.id" in boot
     assert "hasPrepatchedEverestAssembly" not in boot
+
+    runtime_entry = GAME / "_framework" / "dotnet-vanilla.js"
+    runtime_native = GAME / "_framework" / "dotnet.native.hell-gym-v1.js"
+    assert runtime_entry.is_file() and runtime_native.is_file()
+    runtime_text = runtime_entry.read_text(encoding="utf-8")
+    runtime_match = re.search(r"/\*json-start\*/(.*?)/\*json-end\*/", runtime_text, re.S)
+    assert runtime_match is not None, "Ranked vanilla runtime configuration was not found"
+    runtime_config = json.loads(runtime_match.group(1))
+    runtime_resources = runtime_config["resources"]
+    for resource_group in runtime_resources.values():
+        if not isinstance(resource_group, list):
+            continue
+        for resource in resource_group:
+            name = resource.get("name")
+            if not name or name.endswith(".wasm"):
+                continue
+            asset = GAME / "_framework" / name
+            assert asset.is_file(), f"missing Ranked runtime dependency {name}"
+            expected_hash = resource.get("hash")
+            if expected_hash:
+                actual_hash = "sha256-" + __import__("base64").b64encode(hashlib.sha256(asset.read_bytes()).digest()).decode()
+                assert actual_hash == expected_hash, f"Ranked runtime dependency hash mismatch {name}"
+    wasm_hash = runtime_resources["wasmNative"][0]["hash"]
+    wasm_digest = hashlib.sha256()
+    for index in range(5):
+        chunk = GAME / "_framework" / f"dotnet.native.vwx8rc7ccu.wasm{index}.gz"
+        assert chunk.is_file(), f"missing Ranked runtime chunk {chunk.name}"
+        with gzip.open(chunk, "rb") as compressed:
+            for block in iter(lambda: compressed.read(1024 * 1024), b""):
+                wasm_digest.update(block)
+    actual_wasm_hash = "sha256-" + __import__("base64").b64encode(wasm_digest.digest()).decode()
+    assert actual_wasm_hash == wasm_hash, "Ranked runtime WebAssembly chunks failed their integrity check"
     print("PASS: 13 verified Ranked archives and official Everest 1.6722.0 browser runtime.")
 
 

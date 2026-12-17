@@ -445,7 +445,7 @@ async function waitForEverest(root, timeoutMs) {
 async function installEverestAndPatch(root, runtime) {
 	await backupAndRemoveLegacyCelesteDll(root);
 	prepareExecutablePatchSource();
-	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v7";
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v8";
 	try {
 		const markerFile = await root.getFileHandle(marker);
 		const markerValue = await markerFile.getFile().then((file) => file.text());
@@ -505,8 +505,13 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v11", "");
+		appUrl.searchParams.set("ranked-only-v12", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
+	globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked";
+	globalThis.__CELESTE_DOTNET_URL__ = new URL(
+		"./_framework/dotnet-vanilla.js?ranked-runtime-v1",
+		document.baseURI
+	).href;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");
 	rankedUrl.searchParams.set("prepatched", "1");
