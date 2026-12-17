@@ -2,7 +2,7 @@
 
 This repository publishes one Celeste browser launcher for Celeste Ranked. The game runs in desktop Chrome or Edge through the Webleste WebAssembly port. The launcher prepares the Celeste game data, installs Everest, places Celeste Ranked and its required helpers in an isolated mod folder, then starts the game.
 
-The first browser launch downloads about 868 MB of Celeste game data from the existing [a-faus Celeste browser package](https://github.com/a-faus/celeste-browser). The launcher installs the verified official Everest 1.6722.0 stable runtime from the bundled package before applying the browser patch. Ranked requires Everest 1.6662.0 or newer.
+The first browser launch downloads about 868 MB of Celeste game data from the existing [a-faus Celeste browser package](https://github.com/a-faus/celeste-browser). The launcher installs the verified official Everest 1.6696.0 stable runtime from the bundled package before applying the browser patch. Ranked requires Everest 1.6662.0 or newer.
 
 ## Included mod archives
 
@@ -24,7 +24,7 @@ The launcher installs only these 13 mod archives into its private browser mod fo
 | Pandora's Box | 1.0.49 | RankedLobby dependency |
 | VivHelper | 1.14.10 | RankedLobby dependency |
 
-Everest 1.6722.0 is installed from the verified `public-site/game/data/everest-framework.tar.gz` package. It is runtime support, not a mod archive in the private mod folder.
+Everest 1.6696.0 is installed from the verified `public-site/game/data/everest-framework.tar.gz` package. It is runtime support, not a mod archive in the private mod folder.
 
 ## Browser storage
 

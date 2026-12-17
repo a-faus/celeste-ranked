@@ -24,8 +24,8 @@ def sha256(path: Path) -> str:
 def main() -> None:
     manifest = json.loads((GAME / "package-manifest.json").read_text(encoding="utf-8"))
     runtime = manifest["everestRuntime"]
-    assert runtime["id"] == "everest-framework-v1-6722"
-    assert runtime["version"] == "1.6722.0"
+    assert runtime["id"] == "everest-framework-v1-6696"
+    assert runtime["version"] == "1.6696.0"
     assert len(runtime["chunks"]) == 1
     chunk = runtime["chunks"][0]
     archive = GAME / chunk["url"].removeprefix("./")
@@ -74,7 +74,7 @@ def main() -> None:
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
-    print("PASS: 13 verified Ranked archives and official Everest 1.6722.0 browser runtime.")
+    print("PASS: 13 verified Ranked archives and official Everest 1.6696.0 browser runtime.")
 
 
 if __name__ == "__main__":
