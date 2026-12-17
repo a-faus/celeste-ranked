@@ -67,27 +67,29 @@ async function writeBytes(folder, name, bytes) {
 async function ensureCelesteExecutable(root) {
 	try {
 		const file = await root.getFileHandle("Celeste.exe").then((handle) => handle.getFile());
-		if (file.size > 0) return;
+		const marker = await root.getFileHandle(".PublicCelesteAssembly-v1").then((handle) => handle.getFile()).then((file) => file.text());
+		if (file.size > 1024 * 1024 && marker === await hashHex(await file.arrayBuffer())) return;
 	} catch (error) {
 		if (error.name !== "NotFoundError") throw error;
 	}
 	const button = document.querySelector("#select-celeste-exe");
 	const input = document.querySelector("#celeste-exe");
-	if (!button || !input) throw new Error("Select Celeste.exe from your FNA Celeste installation to continue.");
+	if (!button || !input) throw new Error("Select the managed Celeste.dll or Celeste.exe from your FNA Celeste installation to continue.");
 	phase = "Waiting for Celeste.exe";
-	status("Select Celeste.exe from your installed FNA Celeste folder. It stays in this browser profile and is not uploaded.");
+	status("Select the managed Celeste.dll or Celeste.exe from your FNA Celeste folder. On Windows, choose Celeste.dll. It stays in this browser profile and is not uploaded.");
 	button.style.display = "inline-block";
 	const selected = await new Promise((resolve, reject) => {
 		input.addEventListener("change", () => resolve(input.files?.[0] || null), { once: true });
-		input.addEventListener("cancel", () => reject(new Error("Celeste.exe selection was canceled. Choose the file to continue.")), { once: true });
+		input.addEventListener("cancel", () => reject(new Error("Celeste assembly selection was canceled. Choose the file to continue.")), { once: true });
 		button.onclick = () => input.click();
 	});
 	button.style.display = "none";
 	input.value = "";
-	if (!selected || selected.name.toLowerCase() !== "celeste.exe") throw new Error("Choose the Celeste.exe file from your installed FNA Celeste folder.");
+	if (!selected || !["celeste.exe", "celeste.dll"].includes(selected.name.toLowerCase())) throw new Error("Choose the managed Celeste.dll or Celeste.exe from your installed FNA Celeste folder. On Windows, choose Celeste.dll.");
 	const bytes = new Uint8Array(await selected.arrayBuffer());
 	if (bytes.byteLength < 1024 * 1024 || bytes[0] !== 0x4d || bytes[1] !== 0x5a) throw new Error("The selected Celeste.exe file is invalid or incomplete.");
 	await writeBytes(root, "Celeste.exe", bytes);
+	await writeText(root, ".PublicCelesteAssembly-v1", await hashHex(bytes));
 	await root.getFileHandle(".ContentExists", { create: true });
 }
 
@@ -466,7 +468,10 @@ async function installEverestAndPatch(root, runtime) {
 		throw new Error("The Webleste patcher was not available after runtime initialization.");
 	}
 	const success = await patcher.PatchCeleste(true);
-	if (!success) throw new Error("Webleste could not apply its browser patch using official Everest " + runtime.version + ".");
+	if (!success) {
+		await root.removeEntry(".PublicCelesteAssembly-v1").catch(() => {});
+		throw new Error("Webleste could not patch this Celeste file using official Everest " + runtime.version + ". On Windows, retry and choose the managed Celeste.dll file.");
+	}
 	await writeText(root, marker, runtime.id);
 	return true;
 }
@@ -500,7 +505,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v9", "");
+		appUrl.searchParams.set("ranked-only-v10", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");

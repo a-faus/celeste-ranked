@@ -13,7 +13,7 @@
 		<link rel="stylesheet" href="./public.css" />
 		<script>window.coi = { quiet: true, coepCredentialless: () => false };</script>
 		<script src="./coi-serviceworker.js"></script>
-		<script type="module" src="./public-boot.mjs?ranked-prebuilt-v20"></script>
+		<script type="module" src="./public-boot.mjs?ranked-prebuilt-v21"></script>
 	</head>
 
 	<body>
@@ -24,9 +24,9 @@
 				<h1 id="title">Preparing Celeste Ranked</h1>
 				<p id="status" role="status" aria-live="polite">Checking browser support…</p>
 				<progress id="progress" max="100" value="0"></progress>
-				<p class="small">Select Celeste.exe from your installed FNA Celeste folder when asked. That file stays in this browser and is never uploaded. The launcher then installs the Celeste data, Everest, and Ranked’s required helpers.</p>
-				<button id="select-celeste-exe" class="button" type="button" style="display:none">Choose Celeste.exe</button>
-				<input id="celeste-exe" type="file" accept=".exe,application/vnd.microsoft.portable-executable" style="display:none" />
+				<p class="small">Select the managed Celeste.dll from your installed Windows FNA Celeste folder when asked. Some installs call it Celeste.exe. The file stays in this browser and is never uploaded. The launcher then installs the Celeste data, Everest, and Ranked’s required helpers.</p>
+				<button id="select-celeste-exe" class="button" type="button" style="display:none">Choose game assembly</button>
+				<input id="celeste-exe" type="file" accept=".dll,.exe,application/vnd.microsoft.portable-executable" style="display:none" />
 				<button id="retry" class="button">Try again</button>
 				<p class="small"><a href="../">Back to Celeste Ranked</a></p>
 			</main>
