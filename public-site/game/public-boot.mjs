@@ -269,15 +269,22 @@ async function installEverestRuntime(root, pkg) {
 		throw new Error("The verified browser-compatible Everest runtime package is missing.");
 	}
 	const marker = ".PublicPackage-" + pkg.id;
+	let installed = false;
 	try {
-		await root.getFileHandle(marker);
+		const markerFile = await root.getFileHandle(marker);
+		const markerValue = await markerFile.getFile().then((file) => file.text());
 		const celeste = await root.getDirectoryHandle("Celeste");
 		const everest = await celeste.getDirectoryHandle("Everest");
-		await everest.getFileHandle("Celeste.Mod.mm.dll");
-		progressElement.value = 92;
-		return;
+		const runtimeFile = await everest
+			.getFileHandle("Celeste.Mod.mm.dll")
+			.then((handle) => handle.getFile());
+		installed = markerValue === pkg.id && runtimeFile.size > 0;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
+	}
+	if (installed) {
+		progressElement.value = 92;
+		return;
 	}
 
 	phase = "Installing verified Everest " + pkg.version;
