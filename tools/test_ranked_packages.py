@@ -75,6 +75,8 @@ def main() -> None:
     assert app.is_file()
     assert "browser mod archives into" in app.read_text(encoding="utf-8")
     assert "DecompressionStream" in app.read_text(encoding="utf-8")
+    assert "public-celeste-fallback" in app.read_text(encoding="utf-8")
+    assert "Mounted the persistent Celeste package at /libsdl" in app.read_text(encoding="utf-8")
     assert "Celeste runtime initialization failed" in app.read_text(encoding="utf-8")
     assert "Unexpected files in the temporary Celeste folder" not in app.read_text(encoding="utf-8")
 
