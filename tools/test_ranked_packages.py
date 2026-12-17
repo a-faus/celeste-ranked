@@ -77,6 +77,7 @@ def main() -> None:
     assert "DecompressionStream" in app.read_text(encoding="utf-8")
     assert "public-celeste-fallback" in app.read_text(encoding="utf-8")
     assert "Mounted the persistent Celeste package at /libsdl" in app.read_text(encoding="utf-8")
+    assert "CELESTE_LAUNCHER_BRANDING" in app.read_text(encoding="utf-8")
     assert "Celeste runtime initialization failed" in app.read_text(encoding="utf-8")
     assert "Unexpected files in the temporary Celeste folder" not in app.read_text(encoding="utf-8")
 
@@ -84,6 +85,9 @@ def main() -> None:
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
+    assert '"-launcher-v2"' in boot
+    assert "markerValue === runtime.id" in boot
+    assert "hasPrepatchedEverestAssembly" not in boot
     print("PASS: 13 verified Ranked archives and official Everest 1.6722.0 browser runtime.")
 
 

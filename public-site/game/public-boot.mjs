@@ -5,7 +5,7 @@ import {
 } from "./shared-saves.mjs?ranked-only-v1";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
-const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v5";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v6";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
@@ -385,42 +385,21 @@ async function waitForEverest(root, timeoutMs) {
 	throw new Error("Everest did not finish installing. Retry the launch and check the browser console if it repeats.");
 }
 
-async function hasPrepatchedEverestAssembly(root) {
-	try {
-		const assembly = await root.getFileHandle("CustomCeleste.dll");
-		const assemblyFile = await assembly.getFile();
-		const sidecar = await root.getFileHandle("Celeste.Mod.mm.dll");
-		const sidecarFile = await sidecar.getFile();
-		const hook = await root.getFileHandle("MMHOOK_Celeste.dll");
-		const hookFile = await hook.getFile();
-		return assemblyFile.size > 0 && sidecarFile.size > 0 && hookFile.size > 0 && globalThis.gameState?.hasEverest === true;
-	} catch (error) {
-		if (["NotFoundError", "TypeMismatchError"].includes(error.name)) return false;
-		throw error;
-	}
-}
-
 async function installEverestAndPatch(root, runtime) {
 	await restoreOriginalCelesteDll(root);
-	const marker = ".PublicPatch-celeste-ranked-" + runtime.id;
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v2";
 	try {
-		await root.getFileHandle(marker);
+		const markerFile = await root.getFileHandle(marker);
+		const markerValue = await markerFile.getFile().then((file) => file.text());
 		const patched = await root.getFileHandle("CustomCeleste.dll");
 		const patchedFile = await patched.getFile();
 		const celeste = await root.getDirectoryHandle("Celeste");
 		const everest = await celeste.getDirectoryHandle("Everest");
-		await everest.getFileHandle("Celeste.Mod.mm.dll");
-		if (patchedFile.size > 0) return;
+		const runtimeAssembly = await everest.getFileHandle("Celeste.Mod.mm.dll");
+		const runtimeFile = await runtimeAssembly.getFile();
+		if (markerValue === runtime.id && patchedFile.size > 0 && runtimeFile.size > 0) return;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
-	}
-
-	if (await hasPrepatchedEverestAssembly(root)) {
-		phase = "Using the prepared Celeste assembly";
-		status("Using the Everest-enabled Celeste assembly from the verified browser game package…");
-		await writeText(root, marker, "prepatched-everest-ready-v1");
-		sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
-		return;
 	}
 
 	phase = "Installing Everest for Celeste Ranked";
@@ -431,7 +410,7 @@ async function installEverestAndPatch(root, runtime) {
 	}
 	const success = await patcher.PatchCeleste(true);
 	if (!success) throw new Error("Webleste could not apply its browser patch using official Everest " + runtime.version + ".");
-	await writeText(root, marker, "ranked-everest-ready-v1");
+	await writeText(root, marker, runtime.id);
 }
 
 async function waitForPlayButton(timeoutMs) {
