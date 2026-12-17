@@ -49,6 +49,10 @@ def main() -> None:
     with gzip.open(archive, "rb") as compressed, tarfile.open(fileobj=compressed, mode="r|") as package:
         for member in package:
             name = member.name.removeprefix("./")
+            if name == "Celeste/Everest/Celeste.Mod.mm.dll":
+                assert hashlib.sha256(package.extractfile(member).read()).hexdigest() == runtime["assemblySha256"]
+            elif name == "Celeste/Everest/MMHOOK_Celeste.dll":
+                assert hashlib.sha256(package.extractfile(member).read()).hexdigest() == runtime["hookSha256"]
             path = PurePosixPath(name)
             assert member.isfile()
             assert not path.is_absolute() and ".." not in path.parts
@@ -83,15 +87,18 @@ def main() -> None:
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     page = (GAME / "index.html").read_text(encoding="utf-8")
-    assert "public-boot.mjs?ranked-prebuilt-v12" in page
-    assert 'appUrl.searchParams.set("ranked-only-v2"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v15" in page
+    assert 'appUrl.searchParams.set("ranked-only-v5"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
+    assert "backupAndRemoveLegacyCelesteDll(root)" in boot
+    assert "pkg.assemblySha256" in boot and "pkg.hookSha256" in boot
+    assert "location.reload()" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot
     assert '"Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"' in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
-    assert '"-launcher-v3"' in boot
+    assert '"-launcher-v6"' in boot
     assert "markerValue === runtime.id" in boot
     assert "hasPrepatchedEverestAssembly" not in boot
     print("PASS: 13 verified Ranked archives and official Everest 1.6722.0 browser runtime.")

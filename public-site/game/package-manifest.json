@@ -207,6 +207,8 @@
   "everestRuntime": {
     "id": "everest-framework-v2-6722",
     "version": "1.6722.0",
+    "assemblySha256": "eab24b2171732b811a89ffb1b5f7f847db0ba2ce900cef8d756788c0d4359829",
+    "hookSha256": "a8cc01e8a1d5a72dc64e2a411f2243fc5c22bb303cb80e93c1c799902fc638e5",
     "bytes": 9108991,
     "files": 60,
     "chunks": [

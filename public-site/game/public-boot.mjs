@@ -73,35 +73,33 @@ async function syncEverestLoaderAssemblies(root) {
 	}
 }
 
-async function restoreOriginalCelesteDll(root) {
-	try {
-		const current = await root.getFileHandle("Celeste.dll");
-		const file = await current.getFile();
-		if (file.size > 0) return;
-	} catch (error) {
+async function backupAndRemoveLegacyCelesteDll(root) {
+	let legacy;
+	try { legacy = await root.getFileHandle("Celeste.dll"); }
+	catch (error) {
 		if (error.name !== "NotFoundError") throw error;
 	}
-
-	let backupBytes = null;
-	for await (const [name, entry] of root.entries()) {
-		if (entry.kind !== "file" || !name.startsWith(".PublicLegacyCeleste-") || !name.endsWith(".dll.bak")) continue;
-		const file = await entry.getFile();
+	if (!legacy) return;
+	const file = await legacy.getFile();
+	if (file.size > 0) {
 		const bytes = await file.arrayBuffer();
 		const hash = await hashHex(bytes);
-		if (name === ".PublicLegacyCeleste-" + hash.slice(0, 16) + ".dll.bak") {
-			backupBytes = bytes;
-			break;
+		const backupName = ".PublicLegacyCeleste-" + hash.slice(0, 16) + ".dll.bak";
+		let backup;
+		try { backup = await root.getFileHandle(backupName); }
+		catch (error) {
+			if (error.name !== "NotFoundError") throw error;
+			await writeBytes(root, backupName, bytes);
+			backup = await root.getFileHandle(backupName);
+		}
+		const preserved = await backup.getFile();
+		if (preserved.size !== file.size || (await hashHex(await preserved.arrayBuffer())) !== hash) {
+			throw new Error("The previous Celeste assembly could not be safely backed up. It was left untouched.");
 		}
 	}
-	if (!backupBytes) {
-		throw new Error("The original Celeste.dll is missing. Restore your Celeste game assets, then retry.");
-	}
-
-	await writeBytes(root, "Celeste.dll", backupBytes);
-	const restored = await root.getFileHandle("Celeste.dll").then((handle) => handle.getFile());
-	if (restored.size !== backupBytes.byteLength || (await hashHex(await restored.arrayBuffer())) !== (await hashHex(backupBytes))) {
-		throw new Error("The original Celeste assembly could not be restored safely.");
-	}
+	const executable = await root.getFileHandle("Celeste.exe").then((handle) => handle.getFile());
+	if (!executable.size) throw new Error("Celeste.exe is empty. The existing Celeste assembly was kept.");
+	await root.removeEntry("Celeste.dll");
 }
 
 class ByteReader {
@@ -287,7 +285,12 @@ async function installEverestRuntime(root, pkg) {
 		const runtimeFile = await everest
 			.getFileHandle("Celeste.Mod.mm.dll")
 			.then((handle) => handle.getFile());
-		installed = markerValue === pkg.id && runtimeFile.size > 0;
+		const hookFile = await everest
+			.getFileHandle("MMHOOK_Celeste.dll")
+			.then((handle) => handle.getFile());
+		installed = markerValue === pkg.id && runtimeFile.size > 0 &&
+			(await hashHex(await runtimeFile.arrayBuffer())) === pkg.assemblySha256 && hookFile.size > 0 &&
+			(await hashHex(await hookFile.arrayBuffer())) === pkg.hookSha256;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
 	}
@@ -404,8 +407,8 @@ async function waitForEverest(root, timeoutMs) {
 }
 
 async function installEverestAndPatch(root, runtime) {
-	await restoreOriginalCelesteDll(root);
-	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v3";
+	await backupAndRemoveLegacyCelesteDll(root);
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v6";
 	try {
 		const markerFile = await root.getFileHandle(marker);
 		const markerValue = await markerFile.getFile().then((file) => file.text());
@@ -415,7 +418,8 @@ async function installEverestAndPatch(root, runtime) {
 		const everest = await celeste.getDirectoryHandle("Everest");
 		const runtimeAssembly = await everest.getFileHandle("Celeste.Mod.mm.dll");
 		const runtimeFile = await runtimeAssembly.getFile();
-		if (markerValue === runtime.id && patchedFile.size > 0 && runtimeFile.size > 0) return;
+		if (markerValue === runtime.id && patchedFile.size > 0 && runtimeFile.size > 0 &&
+			(await hashHex(await runtimeFile.arrayBuffer())) === runtime.assemblySha256) return false;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
 	}
@@ -429,6 +433,7 @@ async function installEverestAndPatch(root, runtime) {
 	const success = await patcher.PatchCeleste(true);
 	if (!success) throw new Error("Webleste could not apply its browser patch using official Everest " + runtime.version + ".");
 	await writeText(root, marker, runtime.id);
+	return true;
 }
 
 async function waitForPlayButton(timeoutMs) {
@@ -460,7 +465,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-	appUrl.searchParams.set("ranked-only-v2", "");
+	appUrl.searchParams.set("ranked-only-v5", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");
@@ -509,7 +514,13 @@ async function start() {
 		progressElement.value = 100;
 		await loadGameApp();
 		await waitForGameReady(5 * 60 * 1000);
-		await installEverestAndPatch(root, manifest.everestRuntime);
+		const patched = await installEverestAndPatch(root, manifest.everestRuntime);
+		if (patched) {
+			sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
+			status("Restarting Celeste to load the verified Everest runtime…");
+			location.reload();
+			return;
+		}
 		if (sessionStorage.getItem(PATCHED_RUNTIME_RELOAD_KEY) !== "1") {
 			sessionStorage.setItem(PATCHED_RUNTIME_RELOAD_KEY, "1");
 			phase = "Mounting the patched Celeste runtime";
