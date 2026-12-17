@@ -1,0 +1,19 @@
+{
+  "everestVersion": "1.6722.0",
+  "frameworkFiles": 60,
+  "randomizerFiles": 0,
+  "saveFiles": 0,
+  "package": {
+    "id": "everest-framework-v1-6722",
+    "version": "1.6722.0",
+    "bytes": 9108991,
+    "files": 60,
+    "chunks": [
+      {
+        "url": "./data/everest-framework.tar.gz",
+        "size": 9108991,
+        "sha256": "fea43aec3224ee4aa2c9ae5208e466580960305e4a3847eba423dd7f4a5c1326"
+      }
+    ]
+  }
+}
