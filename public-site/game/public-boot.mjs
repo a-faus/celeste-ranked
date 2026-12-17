@@ -405,7 +405,7 @@ async function waitForEverest(root, timeoutMs) {
 
 async function installEverestAndPatch(root, runtime) {
 	await restoreOriginalCelesteDll(root);
-	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v2";
+	const marker = ".PublicPatch-celeste-ranked-" + runtime.id + "-launcher-v3";
 	try {
 		const markerFile = await root.getFileHandle(marker);
 		const markerValue = await markerFile.getFile().then((file) => file.text());

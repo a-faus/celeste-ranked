@@ -88,7 +88,7 @@ def main() -> None:
     assert '"Celeste.Mod.mm.dll", "MMHOOK_Celeste.dll"' in boot
     assert "installEverestAndPatch(root, manifest.everestRuntime)" in boot
     assert "PatchCeleste(true)" in boot
-    assert '"-launcher-v2"' in boot
+    assert '"-launcher-v3"' in boot
     assert "markerValue === runtime.id" in boot
     assert "hasPrepatchedEverestAssembly" not in boot
     print("PASS: 13 verified Ranked archives and official Everest 1.6722.0 browser runtime.")
