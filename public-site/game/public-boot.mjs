@@ -500,7 +500,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v8", "");
+		appUrl.searchParams.set("ranked-only-v9", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	const rankedUrl = new URL(location.href);
 	rankedUrl.searchParams.set("ranked", "1");

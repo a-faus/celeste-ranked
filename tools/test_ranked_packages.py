@@ -82,6 +82,7 @@ def main() -> None:
     assert "public-celeste-fallback" in app.read_text(encoding="utf-8")
     assert "Mounted the persistent Celeste package at /libsdl" in app.read_text(encoding="utf-8")
     assert "/libsdl/Celeste/Mods" in app.read_text(encoding="utf-8")
+    assert "t.unlink(e),t.writeFile(e,u)" in app.read_text(encoding="utf-8")
     assert "CELESTE_LAUNCHER_BRANDING" in app.read_text(encoding="utf-8")
     assert "Celeste runtime initialization failed" in app.read_text(encoding="utf-8")
     assert "Unexpected files in the temporary Celeste folder" not in app.read_text(encoding="utf-8")
@@ -91,8 +92,8 @@ def main() -> None:
     assert "Choose Celeste.exe" in page
     assert 'await ensureCelesteExecutable(root);' in boot
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v19" in page
-    assert 'appUrl.searchParams.set("ranked-only-v8"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v20" in page
+    assert 'appUrl.searchParams.set("ranked-only-v9"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
