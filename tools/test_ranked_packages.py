@@ -91,7 +91,9 @@ def main() -> None:
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     page = (GAME / "index.html").read_text(encoding="utf-8")
-    assert "Choose game assembly" in page
+    assert "Choose Celeste file" in page
+    assert "Play starts the game automatically." in page
+    assert "Later launches go straight to the game." in page
     assert "orig/Celeste.exe" in page
     assert 'await ensureCelesteExecutable(root);' in boot
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
