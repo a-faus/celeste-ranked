@@ -1,4 +1,9 @@
 {
+  "celesteExecutable": {
+    "url": "https://a-faus.github.io/celeste-browser/data/Celeste.exe",
+    "size": 2573824,
+    "sha256": "3ee734ec8c767f638e9a7c2cbc07109f0a0bf1eb1973dbe447e99144ca9e7dd9"
+  },
   "base": {
     "id": "base-v1",
     "chunks": [

@@ -24,6 +24,8 @@ def sha256(path: Path) -> str:
 
 def main() -> None:
     manifest = json.loads((GAME / "package-manifest.json").read_text(encoding="utf-8"))
+    executable = manifest["celesteExecutable"]
+    assert executable == {"url": "https://a-faus.github.io/celeste-browser/data/Celeste.exe", "size": 2573824, "sha256": "3ee734ec8c767f638e9a7c2cbc07109f0a0bf1eb1973dbe447e99144ca9e7dd9"}
     runtime = manifest["everestRuntime"]
     assert runtime["id"] == "everest-framework-v2-6722"
     assert runtime["version"] == "1.6722.0"
@@ -91,15 +93,18 @@ def main() -> None:
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     page = (GAME / "index.html").read_text(encoding="utf-8")
-    assert "Choose Celeste file" in page
+    assert "Select Celeste file manually" in page
     assert "Play starts the game automatically." in page
-    assert "Later launches go straight to the game." in page
-    assert "orig/Celeste.exe" in page
-    assert 'await ensureCelesteExecutable(root);' in boot
+    assert "No Steam installation is needed on this Chromebook." in page
+    assert "orig/Celeste.exe" not in page
+    assert 'await ensureCelesteExecutable(root, manifest.celesteExecutable);' in boot
+    assert "Downloading the shared Celeste executable" in boot
+    assert "source.sha256.toLowerCase()" in boot
+    assert "manifest.celesteExecutable" in boot
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v27" in page
+    assert "public-boot.mjs?ranked-prebuilt-v28" in page
     assert 'appUrl.searchParams.set("ranked-only-v14"' in boot
     assert 'globalThis.__CELESTE_RUNTIME_ERROR__' in boot
     assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
