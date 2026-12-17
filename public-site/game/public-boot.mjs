@@ -64,31 +64,35 @@ async function writeBytes(folder, name, bytes) {
 	}
 }
 
-async function backupAndRemoveLegacyCelesteDll(root) {
-	let legacy;
+async function restoreOriginalCelesteDll(root) {
 	try {
-		legacy = await root.getFileHandle("Celeste.dll");
-	} catch (error) {
-		if (error.name === "NotFoundError") return;
-		throw error;
-	}
-	const original = await legacy.getFile();
-	const bytes = await original.arrayBuffer();
-	const hash = await hashHex(bytes);
-	const backupName = ".PublicLegacyCeleste-" + hash.slice(0, 16) + ".dll.bak";
-	let backup;
-	try {
-		backup = await root.getFileHandle(backupName);
+		const current = await root.getFileHandle("Celeste.dll");
+		const file = await current.getFile();
+		if (file.size > 0) return;
 	} catch (error) {
 		if (error.name !== "NotFoundError") throw error;
-		await writeBytes(root, backupName, bytes);
-		backup = await root.getFileHandle(backupName);
 	}
-	const preserved = await backup.getFile();
-	if (preserved.size !== original.size || (await hashHex(await preserved.arrayBuffer())) !== hash) {
-		throw new Error("The existing Celeste assembly could not be backed up safely. It was left untouched.");
+
+	let backupBytes = null;
+	for await (const [name, entry] of root.entries()) {
+		if (entry.kind !== "file" || !name.startsWith(".PublicLegacyCeleste-") || !name.endsWith(".dll.bak")) continue;
+		const file = await entry.getFile();
+		const bytes = await file.arrayBuffer();
+		const hash = await hashHex(bytes);
+		if (name === ".PublicLegacyCeleste-" + hash.slice(0, 16) + ".dll.bak") {
+			backupBytes = bytes;
+			break;
+		}
 	}
-	await root.removeEntry("Celeste.dll");
+	if (!backupBytes) {
+		throw new Error("The original Celeste.dll is missing. Restore your Celeste game assets, then retry.");
+	}
+
+	await writeBytes(root, "Celeste.dll", backupBytes);
+	const restored = await root.getFileHandle("Celeste.dll").then((handle) => handle.getFile());
+	if (restored.size !== backupBytes.byteLength || (await hashHex(await restored.arrayBuffer())) !== (await hashHex(backupBytes))) {
+		throw new Error("The original Celeste assembly could not be restored safely.");
+	}
 }
 
 class ByteReader {
@@ -382,6 +386,7 @@ async function waitForEverest(root, timeoutMs) {
 }
 
 async function installEverestAndPatch(root, runtime) {
+	await restoreOriginalCelesteDll(root);
 	const marker = ".PublicPatch-celeste-ranked-" + runtime.id;
 	try {
 		await root.getFileHandle(marker);
@@ -397,7 +402,6 @@ async function installEverestAndPatch(root, runtime) {
 
 	phase = "Installing Everest for Celeste Ranked";
 	status("Applying the browser patch to official Everest " + runtime.version + "…");
-	await backupAndRemoveLegacyCelesteDll(root);
 	const patcher = globalThis.wasm?.exports?.Patcher;
 	if (typeof patcher?.PatchCeleste !== "function") {
 		throw new Error("The Webleste patcher was not available after runtime initialization.");
