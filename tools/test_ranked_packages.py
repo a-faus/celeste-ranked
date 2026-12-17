@@ -74,6 +74,7 @@ def main() -> None:
     app = GAME / app_manifest["src/app.tsx"]["file"]
     assert app.is_file()
     assert "browser mod archives into" in app.read_text(encoding="utf-8")
+    assert "DecompressionStream" in app.read_text(encoding="utf-8")
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
