@@ -82,6 +82,9 @@ def main() -> None:
     assert "Unexpected files in the temporary Celeste folder" not in app.read_text(encoding="utf-8")
 
     boot = (GAME / "public-boot.mjs").read_text(encoding="utf-8")
+    page = (GAME / "index.html").read_text(encoding="utf-8")
+    assert "public-boot.mjs?ranked-prebuilt-v12" in page
+    assert 'appUrl.searchParams.set("ranked-only-v2"' in boot
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot
