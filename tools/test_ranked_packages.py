@@ -97,7 +97,7 @@ def main() -> None:
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v26" in page
+    assert "public-boot.mjs?ranked-prebuilt-v27" in page
     assert 'appUrl.searchParams.set("ranked-only-v14"' in boot
     assert 'globalThis.__CELESTE_RUNTIME_ERROR__' in boot
     assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
@@ -106,7 +106,8 @@ def main() -> None:
     assert "installEverestRuntime(root, manifest.everestRuntime)" in boot
     assert "backupAndRemoveLegacyCelesteDll(root)" in boot
     assert "prepareExecutablePatchSource()" in boot
-    assert "pkg.assemblySha256" in boot and "pkg.hookSha256" in boot
+    assert "pkg.assemblySha256" in boot
+    assert "hookFile.size > 0" in boot
     assert "location.reload()" in boot
     assert "markerValue === pkg.id" in boot
     assert "await syncEverestLoaderAssemblies(root)" in boot

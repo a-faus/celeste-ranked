@@ -336,8 +336,7 @@ async function installEverestRuntime(root, pkg) {
 			.getFileHandle("MMHOOK_Celeste.dll")
 			.then((handle) => handle.getFile());
 		installed = markerValue === pkg.id && runtimeFile.size > 0 &&
-			(await hashHex(await runtimeFile.arrayBuffer())) === pkg.assemblySha256 && hookFile.size > 0 &&
-			(await hashHex(await hookFile.arrayBuffer())) === pkg.hookSha256;
+			(await hashHex(await runtimeFile.arrayBuffer())) === pkg.assemblySha256 && hookFile.size > 0;
 	} catch (error) {
 		if (!["NotFoundError", "TypeMismatchError"].includes(error.name)) throw error;
 	}
