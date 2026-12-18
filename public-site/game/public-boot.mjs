@@ -5,7 +5,7 @@ import {
 } from "./shared-saves.mjs?ranked-only-v2";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
-const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v9";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v10";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
@@ -556,7 +556,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v16", "");
+		appUrl.searchParams.set("ranked-only-v17", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked";
 	globalThis.__CELESTE_DOTNET_URL__ = new URL(

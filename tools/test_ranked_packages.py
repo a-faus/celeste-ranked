@@ -104,8 +104,8 @@ def main() -> None:
     assert 'await writeBytes(root, "Celeste.exe", bytes)' in boot
     assert '"celeste.dll"' in boot
     assert '".PublicCelesteAssembly-v1"' in boot
-    assert "public-boot.mjs?ranked-prebuilt-v31" in page
-    assert 'appUrl.searchParams.set("ranked-only-v15"' in boot
+    assert "public-boot.mjs?ranked-prebuilt-v33" in page
+    assert 'appUrl.searchParams.set("ranked-only-v17"' in boot
     assert 'globalThis.__CELESTE_RUNTIME_ERROR__' in boot
     assert 'globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked"' in boot
     assert 'dotnet-vanilla.js?ranked-runtime-v2' in boot

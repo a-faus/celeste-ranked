@@ -12,7 +12,7 @@ The launcher installs only these 13 mod archives into its private browser mod fo
 
 | Mod | Version | Why it is included |
 | --- | --- | --- |
-| Celeste Ranked | 0.2.2 | The game mode, with its private browser settings pinned to skip Everest updates that cannot write to the mounted mod folder |
+| Celeste Ranked | 0.2.2 | The game mode, with startup auto-updates disabled for the mounted browser mod folder |
 | RankedLobby | 1.1.0 | Ranked multiplayer lobby |
 | CommunalHelper | 1.25.10 | RankedLobby dependency |
 | CrystallineHelper | 1.17.3 | RankedLobby dependency |
@@ -27,6 +27,8 @@ The launcher installs only these 13 mod archives into its private browser mod fo
 | VivHelper | 1.14.10 | RankedLobby dependency |
 
 Everest 1.6722.0 is installed from the verified `public-site/game/data/everest-framework.tar.gz` package. It is runtime support, not a mod archive in the private mod folder.
+
+The browser-published Celeste Ranked archive disables its own request to turn startup updates back on. That keeps Everest from trying to replace an archive in the browser's mounted, read-only mod folder. The shared Celeste save profile is not changed by this compatibility patch.
 
 ## Browser storage
 
