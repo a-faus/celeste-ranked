@@ -8,11 +8,11 @@ The first browser launch downloads about 868 MB of Celeste game data from the ex
 
 ## Included mod archives
 
-The launcher installs only these 14 mod archives into its private browser mod folder. Versions and SHA-256 hashes are recorded in [`public-site/game/package-manifest.json`](public-site/game/package-manifest.json). Each archive is verified before installation.
+The launcher installs only these 13 mod archives into its private browser mod folder. Versions and SHA-256 hashes are recorded in [`public-site/game/package-manifest.json`](public-site/game/package-manifest.json). Each archive is verified before installation.
 
 | Mod | Version | Why it is included |
 | --- | --- | --- |
-| Celeste Ranked | 0.2.2 | The game mode |
+| Celeste Ranked | 0.2.2 | The game mode, with its private browser settings pinned to skip Everest updates that cannot write to the mounted mod folder |
 | RankedLobby | 1.1.0 | Ranked multiplayer lobby |
 | CommunalHelper | 1.25.10 | RankedLobby dependency |
 | CrystallineHelper | 1.17.3 | RankedLobby dependency |
@@ -25,7 +25,6 @@ The launcher installs only these 14 mod archives into its private browser mod fo
 | OutbackHelper | 1.7.3 | RankedLobby dependency |
 | Pandora's Box | 1.0.49 | RankedLobby dependency |
 | VivHelper | 1.14.10 | RankedLobby dependency |
-| RankedUpdateGuard | 1.0.0 | Routes the startup transition around Everest’s mod updater for this pinned browser package. It leaves the saved preference untouched. |
 
 Everest 1.6722.0 is installed from the verified `public-site/game/data/everest-framework.tar.gz` package. It is runtime support, not a mod archive in the private mod folder.
 

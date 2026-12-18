@@ -121,8 +121,8 @@
       "file": "CelesteRanked.zip",
       "label": "CelesteRanked",
       "version": "0.2.2",
-      "size": 5366515,
-      "sha256": "230809467dedb4092769f7c653432478f9814a5490b33c4cd9b1e889de53f227"
+      "size": 5354513,
+      "sha256": "3168cd12b689c6d1f173d7e726e07b4e616e26b2bfb79fa7c7d5e587d3161227"
     },
     {
       "file": "RankedLobby.zip",
@@ -207,13 +207,6 @@
       "version": "1.14.10",
       "size": 6543567,
       "sha256": "9a95f51659ccfcb78404f9610307918d6114fc824298fbb8493651ec7c80215a"
-    },
-    {
-      "file": "RankedUpdateGuard.zip",
-      "label": "RankedUpdateGuard",
-      "version": "1.0.0",
-      "size": 2726,
-      "sha256": "b48675470eb96bb41c5181584dc8e3f8e38749d33257a37e51f2cf3852b1b208"
     }
   ],
   "everestRuntime": {

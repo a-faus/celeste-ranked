@@ -5,7 +5,7 @@ import {
 } from "./shared-saves.mjs?ranked-only-v2";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
-const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v7";
+const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v8";
 const statusElement = document.querySelector("#status");
 const progressElement = document.querySelector("#progress");
 const titleElement = document.querySelector("#title");
@@ -404,7 +404,7 @@ async function ensurePackageFile(folder, pkg, bytes) {
 }
 
 async function installRankedMods(mods, packages, runtimeMods) {
-	if (!Array.isArray(packages) || packages.length !== 14) {
+	if (!Array.isArray(packages) || packages.length !== 13) {
 		throw new Error("The Celeste Ranked package list is incomplete.");
 	}
 	const allowList = new Set(packages.map((pkg) => pkg.file));
@@ -556,7 +556,7 @@ async function loadGameApp() {
 		document.head.append(link);
 	}
 	const appUrl = new URL(entry.file, document.baseURI);
-		appUrl.searchParams.set("ranked-only-v14", "");
+		appUrl.searchParams.set("ranked-only-v15", "");
 	globalThis.__CELESTE_RANKED_INSTANCE_BOOT__ = true;
 	globalThis.__CELESTE_LAUNCHER_MODE__ = "ranked";
 	globalThis.__CELESTE_DOTNET_URL__ = new URL(
@@ -591,7 +591,7 @@ async function start() {
 	const manifestResponse = await fetch("./package-manifest.json?launch=" + Date.now(), { cache: "no-store" });
 	if (!manifestResponse.ok) throw new Error("The Celeste Ranked package manifest could not be loaded.");
 	const manifest = await manifestResponse.json();
-	if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length || manifest.rankedMods?.length !== 14) {
+	if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length || manifest.rankedMods?.length !== 13) {
 		throw new Error("The base game, shared Celeste executable, verified Everest runtime, or Celeste Ranked mod package is incomplete.");
 	}
 	await ensureCelesteExecutable(root, manifest.celesteExecutable);
