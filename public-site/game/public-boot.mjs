@@ -404,7 +404,7 @@ async function ensurePackageFile(folder, pkg, bytes) {
 }
 
 async function installRankedMods(mods, packages, runtimeMods) {
-	if (!Array.isArray(packages) || packages.length !== 13) {
+	if (!Array.isArray(packages) || packages.length !== 14) {
 		throw new Error("The Celeste Ranked package list is incomplete.");
 	}
 	const allowList = new Set(packages.map((pkg) => pkg.file));
@@ -591,7 +591,7 @@ async function start() {
 	const manifestResponse = await fetch("./package-manifest.json?launch=" + Date.now(), { cache: "no-store" });
 	if (!manifestResponse.ok) throw new Error("The Celeste Ranked package manifest could not be loaded.");
 	const manifest = await manifestResponse.json();
-	if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length || manifest.rankedMods?.length !== 13) {
+	if (!manifest.base?.chunks?.length || !manifest.everestRuntime?.chunks?.length || manifest.rankedMods?.length !== 14) {
 		throw new Error("The base game, shared Celeste executable, verified Everest runtime, or Celeste Ranked mod package is incomplete.");
 	}
 	await ensureCelesteExecutable(root, manifest.celesteExecutable);

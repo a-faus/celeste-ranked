@@ -207,6 +207,13 @@
       "version": "1.14.10",
       "size": 6543567,
       "sha256": "9a95f51659ccfcb78404f9610307918d6114fc824298fbb8493651ec7c80215a"
+    },
+    {
+      "file": "RankedUpdateGuard.zip",
+      "label": "RankedUpdateGuard",
+      "version": "1.0.0",
+      "size": 2458,
+      "sha256": "cc99a578bfdc57dbf8cec0d88db737883e870a8687a0c9e62107d46a7c8ff5f8"
     }
   ],
   "everestRuntime": {
