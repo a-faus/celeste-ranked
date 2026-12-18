@@ -2,7 +2,7 @@ import {
 	migrateSharedSaves,
 	installSaveRouting,
 	withSaveSession,
-} from "./shared-saves.mjs?ranked-only-v1";
+} from "./shared-saves.mjs?ranked-only-v2";
 
 const GAME_ROOT = "public-celeste-ranked-v1";
 const PATCHED_RUNTIME_RELOAD_KEY = "public-celeste-ranked-patched-runtime-reloaded-v7";

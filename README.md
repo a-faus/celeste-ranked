@@ -2,7 +2,7 @@
 
 **Play online:** [Celeste Ranked](https://a-faus.github.io/celeste-ranked/) · [Open the game](https://a-faus.github.io/celeste-ranked/game/)
 
-This repository publishes one Celeste browser launcher for Celeste Ranked. The game runs in desktop Chrome or Edge through the Webleste WebAssembly port. The launcher prepares the Celeste game data, installs Everest, places Celeste Ranked and its required helpers in an isolated mod folder, then starts the game.
+This repository publishes one Celeste browser launcher for Celeste Ranked. The game runs in desktop Chrome or Edge through the Webleste WebAssembly port. The launcher prepares the Celeste game data, installs Everest, places Celeste Ranked and its required helpers in an isolated mod folder, then starts the game. Old map mods from the shared game directory are no longer copied into Ranked's mod folder.
 
 The first browser launch downloads about 868 MB of Celeste game data from the existing [a-faus Celeste browser package](https://github.com/a-faus/celeste-browser). The launcher installs the verified official Everest 1.6722.0 stable runtime from the bundled package before applying the browser patch. Ranked requires Everest 1.6662.0 or newer.
 

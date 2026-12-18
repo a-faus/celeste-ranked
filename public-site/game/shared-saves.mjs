@@ -44,20 +44,6 @@ async function destination(root, path) {
   return {folder, name:parts.at(-1)};
 }
 
-async function mergeMissingFiles(source, target) {
-  for await (const [name, handle] of source.entries()) {
-    if (handle.kind === 'directory') {
-      const child = await target.getDirectoryHandle(name, {create:true});
-      await mergeMissingFiles(handle, child);
-      continue;
-    }
-    let alreadyThere = false;
-    try { await target.getFileHandle(name); alreadyThere = true; }
-    catch (error) { if (error.name !== 'NotFoundError') throw error; }
-    if (!alreadyThere) await writeFile(target, name, await (await handle.getFile()).arrayBuffer());
-  }
-}
-
 export async function migrateSharedSaves(origin) {
   const shared = await origin.getDirectoryHandle(SHARED_NAMESPACE, {create:true});
   const saves = await shared.getDirectoryHandle('Saves', {create:true});
@@ -132,12 +118,6 @@ export async function installSaveRouting(mode) {
 
   const overlayRoot = await getDirectory.call(origin, route.overlayRoot, {create:true});
   const mods = await getDirectory.call(overlayRoot, 'Mods', {create:true});
-  const modSources = [
-    await getDirectory.call(gameRoot, 'Mods'),
-    await getDirectory.call(celeste, 'Mods')
-  ];
-  for (const source of modSources) await mergeMissingFiles(source, mods);
-
   const shared = await getDirectory.call(origin, SHARED_NAMESPACE, {create:true});
   const saves = await getDirectory.call(shared, 'Saves', {create:true});
   proto.getDirectoryHandle = async function(name, options) {
