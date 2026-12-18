@@ -25,7 +25,7 @@ The launcher installs only these 14 mod archives into its private browser mod fo
 | OutbackHelper | 1.7.3 | RankedLobby dependency |
 | Pandora's Box | 1.0.49 | RankedLobby dependency |
 | VivHelper | 1.14.10 | RankedLobby dependency |
-| RankedUpdateGuard | 1.0.0 | Keeps the pinned browser package from running Everest’s file-writing startup updater, then restores the saved update setting at the main menu |
+| RankedUpdateGuard | 1.0.0 | Disables Everest startup updates during the browser session so it cannot overwrite the pinned archive. The saved preference is restored if Everest unloads the module cleanly. |
 
 Everest 1.6722.0 is installed from the verified `public-site/game/data/everest-framework.tar.gz` package. It is runtime support, not a mod archive in the private mod folder.
 
